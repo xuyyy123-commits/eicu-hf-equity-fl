@@ -1,0 +1,19 @@
+# Strictly exclude raw eICU-CRD data and any patient/hospital-level derived artifacts
+data/
+private_data/
+private_predictions/
+*.csv.gz
+*.parquet
+*.feather
+*.h5
+*.pkl
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+.DS_Store
+Thumbs.db

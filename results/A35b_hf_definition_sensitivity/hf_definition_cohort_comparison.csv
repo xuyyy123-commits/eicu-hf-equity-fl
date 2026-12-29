@@ -1,0 +1,8 @@
+definition_key,definition_label,eligible_stays_before_dedup,unique_patients_after_dedup,uncertain_7d_excluded,primary_evaluable_patients,hospitals_covered,deaths_7d,death_rate_7d,hospitals_lt10_deaths_pct,hospitals_zero_death_pct,overlap_with_frozen_8826
+all_adult_first_icu_24h,All adult first-ICU >24h stays (any/no HF code),110161,95748,1627,94121,207,5568,0.05915789250007968,40.09661835748793,9.178743961352657,7815
+broad_icd_or_text_0_24,"Broad HF: 0-24h (428/I50/398.91/402.*1/404.*1,3/I11.0/I13.0,2 OR HF text)",10932,9795,193,9602,196,766,0.07977504686523641,90.81632653061224,16.83673469387755,8781
+broad_icd_only_0_24,Broad HF ICD only: 0-24h (428/I50 + rheumatic/HTN HF ICD),10123,9105,183,8922,196,707,0.07924232234924905,92.85714285714286,18.367346938775512,8818
+narrow_428_i50_anytime,Narrow HF ICD (428/I50) at ANY ICU offset (includes >24h),11201,10050,203,9847,197,800,0.08124301817812532,89.84771573604061,18.274111675126903,8769
+narrow_428_i50_0_24,Current Primary Definition: 0-24h Narrow ICD (428/I50),10016,9009,183,8826,196,704,0.07976433265352369,92.85714285714286,18.367346938775512,8826
+strict_primary_428_i50_0_24,Strict Primary HF: 0-24h Narrow ICD + Priority=Primary,2827,2662,35,2627,175,160,0.06090597639893414,100.0,50.857142857142854,2487
+comorbid_non_primary_428_i50_0_24,Comorbid/Non-Primary HF: 0-24h Narrow ICD & Priority!=Primary,7189,6653,154,6499,194,555,0.08539775350053855,93.81443298969072,26.288659793814436,6339

@@ -1,0 +1,10 @@
+metric,count,description
+total_hospitals_in_patient_table,208,Total distinct hospitalid in raw patient.csv
+hospitals_with_eligible_adult_24h_stays,208,Hospitals with >=1 adult first-ICU >24h stay
+hospitals_with_any_0_24h_diagnosis_record,207,"Hospitals with >=1 diagnosis row in [0, 1440] min"
+hospitals_with_any_0_24h_icd9code,207,"Hospitals with non-empty icd9code in [0, 1440] min"
+hospitals_text_only_zero_icd9code_0_24h,0,Hospitals recording diagnosisstring text only (0 icd9code)
+hospitals_in_narrow_428_i50_stays,197,Hospitals meeting 0-24h Narrow ICD (428/I50)
+hospitals_in_frozen_8826_primary,196,"Hospitals retained in frozen 8,826 primary cohort (expected 196)"
+hospitals_excluded_from_8826_but_broad_text_gt0,1,"Hospitals missed by 8,826 but matched under Broad ICD+Text"
+hospitals_with_strict_primary_hf_gt0,177,Hospitals with >=1 Primary-priority 428/I50 stay

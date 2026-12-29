@@ -1,0 +1,10 @@
+tier,complete_patients_n,complete_patients_pct,excluded_patients_n,deaths_retained_n,deaths_retained_pct,mortality_complete_pct,mortality_excluded_pct,hospitals_gt0,hospitals_excluded_0pct,hospitals_ge50,hospitals_ge80,hospitals_100
+F0_age,8826,100.0,0,704,100.0,7.98,,196,0,196,196,196
+F1_min13_observed,8651,98.02,175,694,98.58,8.02,5.71,195,1,195,191,152
+F2_demo_anthro,8429,95.5,397,670,95.17,7.95,8.56,195,1,194,177,108
+F3_resp,7666,86.86,1160,610,86.65,7.96,8.1,193,3,182,158,93
+F4a_temp,921,10.44,7905,107,15.2,11.62,7.55,89,107,6,1,1
+F4b_map,1275,14.45,7551,183,25.99,14.35,6.9,116,80,7,1,1
+F4ab_temp_and_map,405,4.59,8421,60,8.52,14.81,7.65,57,139,2,0,0
+F5a_aps_on_F1,7578,85.86,1248,623,88.49,8.22,6.49,181,15,172,153,67
+F5a_aps_on_F3,6811,77.17,2015,549,77.98,8.06,7.69,179,17,160,121,43

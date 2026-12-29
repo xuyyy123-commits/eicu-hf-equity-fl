@@ -1,0 +1,22 @@
+section,category,count,pct_of_8826
+priority_0_24h,Major,3247,36.78903240426014
+priority_0_24h,Other,3092,35.032857466576026
+priority_0_24h,Primary,2487,28.178110129163837
+icd_family_0_24h,ICD10_I50+ICD9_428,8804,99.75073646045773
+icd_family_0_24h,ICD10_I50,22,0.24926353954226152
+leakage_check_0_24h,has_0_to_24h_hf_code,8826,100.0
+leakage_check_0_24h,also_has_pre_icu_lt0_hf_code,119,1.348289145705869
+leakage_check_0_24h,only_gt_24h_hf_code,0,0.0
+apacheadmissiondx,matches_chf_or_hf,3241,36.72105143893044
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure,12244,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|acute pulmonary edema,2212,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|diastolic,362,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|systolic,353,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|decompensated,334,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|left-sided,293,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|diastolic|acute on chronic,217,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|right-sided,194,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|systolic|chronic,182,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|low cardiac output state,179,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|systolic|acute on chronic,179,
+top_diagnosisstring_rows,cardiovascular|ventricular disorders|congestive heart failure|combined systolic and diastolic,166,
