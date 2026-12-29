@@ -434,18 +434,13 @@ def main() -> None:
     pub = out_root / "public_summary"
     pub.mkdir(parents=True, exist_ok=True)
 
+    # Import HF cohort loader from icdcs_systems so HF event/days_int match frozen pipeline bit-for-bit
     def _load_hf_primary_standalone(root: Path) -> pd.DataFrame:
         eicu = root / "eICU"
         clean_dir = eicu / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data"
         df = pd.read_csv(clean_dir / "clean_features_primary_8826.csv.gz").set_index(ID, verify_integrity=True)
-        tv = pd.read_csv(
-            clean_dir / "clean_features_train_val_7495.csv.gz",
-            usecols=[ID, "fold_within", "fold_hospital", "event"],
-        ).set_index(ID)
-        pat = pd.read_csv(
-            eicu / "patient.csv.gz",
-            usecols=[ID, "hospitaldischargeoffset", "hospitaldischargestatus"],
-        ).set_index(ID)
+        tv = pd.read_csv(clean_dir / "clean_features_train_val_7495.csv.gz", usecols=[ID, "fold_within", "fold_hospital", "event"]).set_index(ID)
+        pat = pd.read_csv(eicu / "patient.csv.gz", usecols=[ID, "hospitaldischargeoffset", "hospitaldischargestatus"]).set_index(ID)
         df["fold_within"] = tv["fold_within"].reindex(df.index).fillna(-1).astype(int)
         df["fold_hospital"] = tv["fold_hospital"].reindex(df.index).fillna(-1).astype(int)
         df["event"] = tv["event"].reindex(df.index)

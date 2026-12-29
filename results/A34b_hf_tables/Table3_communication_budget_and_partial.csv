@@ -1,0 +1,48 @@
+﻿Experiment,Protocol,Model & Schedule,Comm Ref (196 sites),Patient Brier,AUROC,CITL / Cal Slope,Gap vs Central [95% CI]
+Exp A: Iso-Compute (E*R=750),within_cv,CR_spline_C01 | Central_LBFGS,0.00 MB,0.070881,0.6766,+0.004 / 0.879,0.000000 (Ref)
+Exp A: Iso-Compute (E*R=750),within_cv,CR_spline_C01 | E1_R750,183.46 MB,0.071010,0.6746,-0.019 / 0.943,"+0.000129 [-0.000268, +0.000507]"
+Exp A: Iso-Compute (E*R=750),within_cv,CR_spline_C01 | E5_R150,36.69 MB,0.071096,0.6761,-0.024 / 0.894,"+0.000215 [-0.000192, +0.000615]"
+Exp A: Iso-Compute (E*R=750),within_cv,CR_spline_C01 | E15_R50,12.23 MB,0.071073,0.6747,-0.053 / 0.962,"+0.000192 [-0.000300, +0.000667]"
+Exp A: Iso-Compute (E*R=750),within_cv,CR_spline_C01 | E30_R25,6.12 MB,0.071084,0.6750,-0.044 / 0.967,"+0.000203 [-0.000294, +0.000682]"
+Exp A: Iso-Compute (E*R=750),within_cv,CR_spline_C01 | E75_R10,2.45 MB,0.071086,0.6754,-0.003 / 1.009,"+0.000205 [-0.000356, +0.000706]"
+Exp A: Iso-Compute (E*R=750),within_cv,Bin7d_linear_C01 | Central_LBFGS,0.00 MB,0.071186,0.6642,+0.003 / 0.929,0.000000 (Ref)
+Exp A: Iso-Compute (E*R=750),within_cv,Bin7d_linear_C01 | E1_R750,32.93 MB,0.071188,0.6642,+0.003 / 0.933,"+0.000001 [-0.000028, +0.000033]"
+Exp A: Iso-Compute (E*R=750),within_cv,Bin7d_linear_C01 | E5_R150,6.59 MB,0.071230,0.6655,+0.021 / 0.908,"+0.000044 [-0.000076, +0.000160]"
+Exp A: Iso-Compute (E*R=750),within_cv,Bin7d_linear_C01 | E15_R50,2.20 MB,0.071272,0.6666,+0.029 / 0.924,"+0.000085 [-0.000064, +0.000238]"
+Exp A: Iso-Compute (E*R=750),within_cv,Bin7d_linear_C01 | E30_R25,1.10 MB,0.071369,0.6676,+0.070 / 0.919,"+0.000183 [-0.000024, +0.000388]"
+Exp A: Iso-Compute (E*R=750),within_cv,Bin7d_linear_C01 | E75_R10,0.44 MB,0.071645,0.6678,+0.180 / 0.914,"+0.000458 [+0.000092, +0.000812]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,CR_spline_C01 | Central_LBFGS,0.00 MB,0.070997,0.6774,+0.001 / 0.859,0.000000 (Ref)
+Exp A: Iso-Compute (E*R=750),hospital_cv,CR_spline_C01 | E1_R750,183.46 MB,0.070974,0.6765,-0.020 / 0.938,"-0.000023 [-0.000405, +0.000360]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,CR_spline_C01 | E5_R150,36.69 MB,0.071022,0.6770,-0.026 / 0.889,"+0.000025 [-0.000359, +0.000387]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,CR_spline_C01 | E15_R50,12.23 MB,0.070978,0.6749,-0.055 / 0.953,"-0.000019 [-0.000472, +0.000413]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,CR_spline_C01 | E30_R25,6.12 MB,0.070991,0.6751,-0.049 / 0.950,"-0.000006 [-0.000460, +0.000432]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,CR_spline_C01 | E75_R10,2.45 MB,0.070988,0.6754,-0.016 / 0.978,"-0.000009 [-0.000498, +0.000477]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,Bin7d_linear_C01 | Central_LBFGS,0.00 MB,0.071206,0.6654,+0.004 / 0.918,0.000000 (Ref)
+Exp A: Iso-Compute (E*R=750),hospital_cv,Bin7d_linear_C01 | E1_R750,32.93 MB,0.071173,0.6660,+0.003 / 0.928,"-0.000033 [-0.000072, +0.000005]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,Bin7d_linear_C01 | E5_R150,6.59 MB,0.071155,0.6657,+0.018 / 0.904,"-0.000051 [-0.000217, +0.000094]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,Bin7d_linear_C01 | E15_R50,2.20 MB,0.071156,0.6666,+0.023 / 0.918,"-0.000050 [-0.000247, +0.000135]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,Bin7d_linear_C01 | E30_R25,1.10 MB,0.071225,0.6669,+0.057 / 0.909,"+0.000019 [-0.000221, +0.000259]"
+Exp A: Iso-Compute (E*R=750),hospital_cv,Bin7d_linear_C01 | E75_R10,0.44 MB,0.071414,0.6666,+0.151 / 0.900,"+0.000208 [-0.000149, +0.000562]"
+Exp B: E=5 Early-Stop Trajectory,within_cv,CR_spline_C01 | E5_R10,2.45 MB,0.072165,0.6456,-0.032 / 1.803,"+0.001283 [+0.000114, +0.002436]"
+Exp B: E=5 Early-Stop Trajectory,within_cv,CR_spline_C01 | E5_R25,6.12 MB,0.071197,0.6633,-0.061 / 1.262,"+0.000316 [-0.000477, +0.001080]"
+Exp B: E=5 Early-Stop Trajectory,within_cv,CR_spline_C01 | E5_R40,9.78 MB,0.071010,0.6705,-0.066 / 1.108,"+0.000129 [-0.000486, +0.000722]"
+Exp B: E=5 Early-Stop Trajectory,within_cv,CR_spline_C01 | E5_R60,14.68 MB,0.071007,0.6738,-0.060 / 1.010,"+0.000126 [-0.000407, +0.000626]"
+Exp B: E=5 Early-Stop Trajectory,within_cv,CR_spline_C01 | E5_R100,24.46 MB,0.071074,0.6755,-0.040 / 0.929,"+0.000193 [-0.000265, +0.000638]"
+Exp B: E=5 Early-Stop Trajectory,within_cv,CR_spline_C01 | E5_R150,36.69 MB,0.071096,0.6761,-0.024 / 0.894,"+0.000215 [-0.000192, +0.000615]"
+Exp B: E=5 Early-Stop Trajectory,hospital_cv,CR_spline_C01 | E5_R10,2.45 MB,0.072058,0.6423,-0.036 / 1.728,"+0.001062 [-0.000100, +0.002202]"
+Exp B: E=5 Early-Stop Trajectory,hospital_cv,CR_spline_C01 | E5_R25,6.12 MB,0.071143,0.6618,-0.065 / 1.233,"+0.000146 [-0.000589, +0.000887]"
+Exp B: E=5 Early-Stop Trajectory,hospital_cv,CR_spline_C01 | E5_R40,9.78 MB,0.070952,0.6698,-0.069 / 1.092,"-0.000045 [-0.000604, +0.000520]"
+Exp B: E=5 Early-Stop Trajectory,hospital_cv,CR_spline_C01 | E5_R60,14.68 MB,0.070937,0.6740,-0.062 / 1.000,"-0.000060 [-0.000540, +0.000411]"
+Exp B: E=5 Early-Stop Trajectory,hospital_cv,CR_spline_C01 | E5_R100,24.46 MB,0.070994,0.6763,-0.042 / 0.923,"-0.000003 [-0.000430, +0.000413]"
+Exp B: E=5 Early-Stop Trajectory,hospital_cv,CR_spline_C01 | E5_R150,36.69 MB,0.071022,0.6770,-0.026 / 0.889,"+0.000025 [-0.000359, +0.000387]"
+Exp C: Equal-Budget Partial (~6.12 MB),within_cv,"CR_spline_C01 | q=0.25, R=100 (5 seeds)",6.12 MB,0.071104 (SD 0.000064),0.6750,Slope 0.922,+0.000223 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),within_cv,"CR_spline_C01 | q=0.50, R=50 (5 seeds)",6.12 MB,0.071017 (SD 0.000012),0.6722,Slope 1.045,+0.000136 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),within_cv,"CR_spline_C01 | q=1.00, R=25 (Full)",6.12 MB,0.071197,0.6633,Slope 1.262,+0.000316 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),hospital_cv,"CR_spline_C01 | q=0.25, R=100 (5 seeds)",6.12 MB,0.071025 (SD 0.000076),0.6751,Slope 0.921,+0.000028 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),hospital_cv,"CR_spline_C01 | q=0.50, R=50 (5 seeds)",6.12 MB,0.070925 (SD 0.000053),0.6725,Slope 1.045,-0.000072 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),hospital_cv,"CR_spline_C01 | q=1.00, R=25 (Full)",6.12 MB,0.071143,0.6618,Slope 1.233,+0.000146 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),validation,"CR_spline_C01 | q=0.25, R=100 (5 seeds)",6.12 MB,0.067803 (SD 0.000086),0.6956,Slope 1.064,+0.000289 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),validation,"CR_spline_C01 | q=0.50, R=50 (5 seeds)",6.12 MB,0.067935 (SD 0.000031),0.6860,Slope 1.146,+0.000421 (mean across seeds)
+Exp C: Equal-Budget Partial (~6.12 MB),validation,"CR_spline_C01 | q=1.00, R=25 (Full)",6.12 MB,0.068219,0.6671,Slope 1.273,+0.000705 (mean across seeds)
+Locked Test Budget Confirmation,dev7495_to_test1331,M3b_R60_budget_cal (60% comm saved),14.68 MB,0.070749,0.6794,+0.002 / 1.093,"+0.000229 [-0.000225, +0.000720]"
+Locked Test Budget Confirmation,dev7495_to_test1331,M3c_q25_R150_cal (75% comm saved),9.17 MB,0.070830,0.6839,-0.006 / 1.074,"+0.000310 [-0.000154, +0.000827]"

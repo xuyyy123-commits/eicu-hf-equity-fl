@@ -180,7 +180,7 @@ def paired_cluster_bootstrap(y_true, p_a, p_b, hids, B=BOOTSTRAP_B, seed=BOOTSTR
 
 def main():
     parser = argparse.ArgumentParser(description="Step 35b: HF Cohort Definition & Subgroup Sensitivity Audit")
-    parser.add_argument("--data-dir", default="./data/eICU", help="Root eICU directory containing raw tables and prior run dirs")
+    parser.add_argument("--data-dir", default="./eICU", help="Root eICU directory containing raw tables and prior run dirs")
     parser.add_argument("--out-dir", default=None, help="Output base directory (default: <data-dir>/eicu_A35b_hf_definition_sensitivity)")
     parser.add_argument("--run-28b", default=None, help="Optional Step 28b run dir")
     parser.add_argument("--run-29", default=None, help="Optional Step 29 run dir")

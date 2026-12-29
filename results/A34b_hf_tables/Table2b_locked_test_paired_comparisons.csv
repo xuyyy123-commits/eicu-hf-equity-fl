@@ -1,0 +1,23 @@
+﻿Protocol,Comparison,Ref Brier,Target Brier,Patient-Weighted Diff [95% CI],Hospital-Equal Diff [95% CI],Hospitals Improved / 189
+Primary (dev7495->test1331),Total Collaboration Gain: L1b Local -> M3 Fed Spline Cal,0.075063,0.070683,"+0.004380 [+0.000735, +0.008475]","+0.010563 [+0.001338, +0.021427]",93/189
+Primary (dev7495->test1331),Step 1 Count Sharing Gain: L1b Local -> L2b EB Counts,0.075063,0.073234,"+0.001829 [-0.002358, +0.006115]","+0.007343 [-0.002736, +0.018264]",98/189
+Primary (dev7495->test1331),Step 2 Net Feature Gain: L2b EB Counts -> M3 Fed Spline Cal,0.073234,0.070683,"+0.002551 [+0.000714, +0.004521]","+0.003220 [+0.000712, +0.006290]",106/189
+Primary (dev7495->test1331),Decentralization Gap: M3 Fed Spline Cal - Central Spline Cal,0.070683,0.070520,"+0.000163 [-0.000200, +0.000567]","+0.000529 [-0.000370, +0.001865]",103/189
+Primary (dev7495->test1331),Decentralization Gap: M2 FedProx Linear Cal - Central Linear Cal,0.070995,0.070928,"+0.000066 [-0.000235, +0.000368]","+0.000096 [-0.000201, +0.000401]",86/189
+Primary (dev7495->test1331),Budget R60 (14.68 MB) - Full Fed R150 (36.69 MB),0.070749,0.070683,"+0.000066 [-0.000146, +0.000271]","+0.000208 [-0.000176, +0.000619]",114/189
+Primary (dev7495->test1331),Budget R60 (14.68 MB) - Central Spline Cal,0.070749,0.070520,"+0.000229 [-0.000225, +0.000720]","+0.000736 [-0.000427, +0.002423]",102/189
+Primary (dev7495->test1331),Partial q=0.25 R150 (9.17 MB) - Full Fed R150 (36.69 MB),0.070830,0.070683,"+0.000147 [-0.000053, +0.000349]","+0.000071 [-0.000255, +0.000343]",117/189
+Primary (dev7495->test1331),Partial q=0.25 R150 (9.17 MB) - Central Spline Cal,0.070830,0.070520,"+0.000310 [-0.000154, +0.000827]","+0.000599 [-0.000495, +0.002005]",109/189
+Primary (dev7495->test1331),Fair Architecture Gap: RSF Nested Cal - M3 Fed Spline Cal,0.070067,0.070683,"-0.000616 [-0.001788, +0.000475]","-0.000925 [-0.002544, +0.000517]",94/189
+Primary (dev7495->test1331),Fair Architecture Gap: RSF Nested Cal - Central Spline Cal,0.070067,0.070520,"-0.000453 [-0.001610, +0.000657]","-0.000396 [-0.001960, +0.000986]",94/189
+Sensitivity (train6168->test1331),Total Collaboration Gain: L1b Local -> M3 Fed Spline Cal,0.076740,0.070612,"+0.006128 [+0.002056, +0.010828]","+0.013245 [+0.002985, +0.024595]",96/189
+Sensitivity (train6168->test1331),Step 1 Count Sharing Gain: L1b Local -> L2b EB Counts,0.076740,0.073297,"+0.003442 [-0.001068, +0.008302]","+0.010080 [-0.000619, +0.021603]",99/189
+Sensitivity (train6168->test1331),Step 2 Net Feature Gain: L2b EB Counts -> M3 Fed Spline Cal,0.073297,0.070612,"+0.002686 [+0.000817, +0.004762]","+0.003164 [+0.000576, +0.006342]",106/189
+Sensitivity (train6168->test1331),Decentralization Gap: M3 Fed Spline Cal - Central Spline Cal,0.070612,0.070418,"+0.000194 [-0.000233, +0.000664]","+0.000532 [-0.000427, +0.001887]",99/189
+Sensitivity (train6168->test1331),Decentralization Gap: M2 FedProx Linear Cal - Central Linear Cal,0.070930,0.070863,"+0.000068 [-0.000261, +0.000399]","+0.000068 [-0.000289, +0.000433]",83/189
+Sensitivity (train6168->test1331),Budget R60 (14.68 MB) - Full Fed R150 (36.69 MB),0.070723,0.070612,"+0.000112 [-0.000100, +0.000313]","+0.000248 [-0.000099, +0.000633]",121/189
+Sensitivity (train6168->test1331),Budget R60 (14.68 MB) - Central Spline Cal,0.070723,0.070418,"+0.000305 [-0.000232, +0.000880]","+0.000779 [-0.000401, +0.002449]",103/189
+Sensitivity (train6168->test1331),Partial q=0.25 R150 (9.17 MB) - Full Fed R150 (36.69 MB),0.070785,0.070612,"+0.000173 [-0.000030, +0.000376]","+0.000121 [-0.000233, +0.000411]",115/189
+Sensitivity (train6168->test1331),Partial q=0.25 R150 (9.17 MB) - Central Spline Cal,0.070785,0.070418,"+0.000367 [-0.000157, +0.000957]","+0.000652 [-0.000505, +0.002107]",104/189
+Sensitivity (train6168->test1331),Fair Architecture Gap: RSF Nested Cal - M3 Fed Spline Cal,0.070023,0.070612,"-0.000589 [-0.001663, +0.000397]","-0.000398 [-0.001774, +0.000817]",93/189
+Sensitivity (train6168->test1331),Fair Architecture Gap: RSF Nested Cal - Central Spline Cal,0.070023,0.070418,"-0.000395 [-0.001454, +0.000635]","+0.000133 [-0.001537, +0.001836]",94/189

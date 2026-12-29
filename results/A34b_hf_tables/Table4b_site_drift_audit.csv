@@ -1,0 +1,13 @@
+﻿Protocol,Model,Obs Site MS,Expected Noise,Tau2 Brier [95% CI],"Cochran Q (df, p)",I2 (%),Train->Val Resid Spearman,Verdict
+within_cv,M3_cr_spline_fedavg_nested_cal,0.002226,0.002069,"+0.000156 [-0.000277, +0.000631]","113.5 (117, p=0.575)",0.0%,NA,negligible_skip_step33
+within_cv,M3_cr_spline_fedavg_nested_raw,0.002229,0.002083,"+0.000146 [-0.000281, +0.000625]","113.4 (117, p=0.577)",0.0%,NA,negligible_skip_step33
+within_cv,M2_cr_linear_fedprox_nested_cal,0.002244,0.002098,"+0.000146 [-0.000277, +0.000621]","113.0 (117, p=0.588)",0.0%,NA,negligible_skip_step33
+within_cv,L3b_fedavg_13feat,0.002244,0.002119,"+0.000126 [-0.000296, +0.000585]","113.6 (118, p=0.598)",0.0%,NA,negligible_skip_step33
+hospital_cv,M3_cr_spline_fedavg_nested_cal,0.002270,0.002245,"+0.000025 [-0.000390, +0.000503]","114.0 (115, p=0.509)",0.0%,NA,negligible_skip_step33
+hospital_cv,M3_cr_spline_fedavg_nested_raw,0.002279,0.002276,"+0.000003 [-0.000414, +0.000476]","114.4 (116, p=0.524)",0.0%,NA,negligible_skip_step33
+hospital_cv,M2_cr_linear_fedprox_nested_cal,0.002294,0.002273,"+0.000021 [-0.000391, +0.000503]","114.8 (116, p=0.514)",0.0%,NA,negligible_skip_step33
+hospital_cv,L3b_fedavg_13feat,0.002295,0.002312,"-0.000017 [-0.000427, +0.000450]","114.1 (117, p=0.559)",0.0%,NA,negligible_skip_step33
+validation,M3_cr_spline_fedavg_nested_cal,0.011249,0.010137,"+0.001112 [-0.001836, +0.004612]","24.5 (24, p=0.433)",2.0%,+0.017 (p=0.824),negligible_skip_step33
+validation,M3_cr_spline_fedavg_nested_raw,0.011165,0.010256,"+0.000909 [-0.001979, +0.004272]","24.4 (24, p=0.436)",1.8%,+0.022 (p=0.773),negligible_skip_step33
+validation,M2_cr_linear_fedprox_nested_cal,0.011269,0.010249,"+0.001020 [-0.001908, +0.004488]","23.2 (23, p=0.448)",1.0%,+0.033 (p=0.660),negligible_skip_step33
+validation,L3b_fedavg_13feat,0.011217,0.010387,"+0.000830 [-0.002024, +0.004204]","26.3 (24, p=0.339)",8.7%,+0.034 (p=0.650),negligible_skip_step33

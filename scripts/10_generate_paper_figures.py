@@ -18,8 +18,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-ROOT = Path(__file__).resolve().parents[3]
-OUT_DIR = ROOT / "paper_manuscript/jbhi_hf_equity/figures"
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "figures_repro"
 DOUBLE_W = 7.16
 
 PAL = {
@@ -167,7 +167,7 @@ def plot_graphical_abstract():
 # ---------------------------------------------------------------------------
 def plot_fig1():
     setup_style()
-    a35 = pd.read_csv(ROOT / "eICU/eicu_A35b_hf_definition_sensitivity/20261208T091106Z/public_summary/hf_definition_cohort_comparison.csv")
+    a35 = pd.read_csv(ROOT / "results/A35b_hf_definition_sensitivity/hf_definition_cohort_comparison.csv")
     fig = plt.figure(figsize=(DOUBLE_W, 3.60))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1.05], wspace=0.44, left=0.02, right=0.98, top=0.88, bottom=0.14)
 
@@ -245,9 +245,9 @@ def plot_fig1():
 # ---------------------------------------------------------------------------
 def plot_fig2():
     setup_style()
-    cov = pd.read_csv(ROOT / "eICU/eicu_A40_feature_pareto/public_summary/trackA_coverage_cliff.csv").set_index("tier")
-    met = pd.read_csv(ROOT / "eICU/eicu_A40_feature_pareto/public_summary/pareto_metrics_summary.csv")
-    paired = pd.read_csv(ROOT / "eICU/eicu_A40_feature_pareto/public_summary/pareto_paired_vs_F1.csv")
+    cov = pd.read_csv(ROOT / "results/A40_feature_pareto/trackA_coverage_cliff.csv").set_index("tier")
+    met = pd.read_csv(ROOT / "results/A40_feature_pareto/pareto_metrics_summary.csv")
+    paired = pd.read_csv(ROOT / "results/A40_feature_pareto/pareto_paired_vs_F1.csv")
     hcv = met[(met["track"] == "B1_full") & (met["protocol"] == "hospital_cv")].set_index("tier_model")
 
     fig = plt.figure(figsize=(DOUBLE_W, 3.55))
@@ -333,10 +333,10 @@ def plot_fig2():
 # ---------------------------------------------------------------------------
 def plot_fig3():
     setup_style()
-    prof = pd.read_csv(ROOT / "jbhi_experiments/results/A46_hf_regional_and_equity_audit/public_summary/a46_hf_hospital_equity_profile.csv")
-    loro = pd.read_csv(ROOT / "jbhi_experiments/results/A46_hf_regional_and_equity_audit/public_summary/a46_hf_loro_regional_iecv.csv")
-    eq = pd.read_csv(ROOT / "jbhi_experiments/results/A46_hf_regional_and_equity_audit/public_summary/a46_hf_teaching_to_community_equity.csv")
-    fair = pd.read_csv(ROOT / "jbhi_experiments/results/A46_hf_regional_and_equity_audit/public_summary/a46_hf_demographic_subgroup_fairness.csv")
+    prof = pd.read_csv(ROOT / "results/A46_hf_regional_and_equity_audit/a46_hf_hospital_equity_profile.csv")
+    loro = pd.read_csv(ROOT / "results/A46_hf_regional_and_equity_audit/a46_hf_loro_regional_iecv.csv")
+    eq = pd.read_csv(ROOT / "results/A46_hf_regional_and_equity_audit/a46_hf_teaching_to_community_equity.csv")
+    fair = pd.read_csv(ROOT / "results/A46_hf_regional_and_equity_audit/a46_hf_demographic_subgroup_fairness.csv")
 
     fig = plt.figure(figsize=(DOUBLE_W, 4.85))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1.0], width_ratios=[1.0, 1.05],
@@ -468,8 +468,8 @@ def plot_fig3():
 # ---------------------------------------------------------------------------
 def plot_fig4():
     setup_style()
-    hf_m = pd.read_csv(ROOT / "eICU/eicu_A39_fl_optimizer_ablation/public_summary/optimizer_metrics_summary.csv")
-    sp_m = pd.read_csv(ROOT / "jbhi_experiments/results/A44_sepsis_optimizers/public_summary/sepsis_optimizer_metrics_summary.csv")
+    hf_m = pd.read_csv(ROOT / "results/A39_hf_optimizers/optimizer_metrics_summary.csv")
+    sp_m = pd.read_csv(ROOT / "results/A44_sepsis_optimizers/sepsis_optimizer_metrics_summary.csv")
 
     fig = plt.figure(figsize=(DOUBLE_W, 3.45))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.15], wspace=0.30, left=0.08, right=0.98, top=0.87, bottom=0.22)
@@ -534,9 +534,9 @@ def plot_fig4():
 # ---------------------------------------------------------------------------
 def plot_fig5():
     setup_style()
-    rcs = pd.read_csv(ROOT / "eicu_A38_clinical_utility_and_interpretability/public_summary/spline_partial_effects.csv")
-    dca = pd.read_csv(ROOT / "eicu_A38_clinical_utility_and_interpretability/public_summary/dca_curves_grid.csv")
-    haz = pd.read_csv(ROOT / "eicu_A38_clinical_utility_and_interpretability/public_summary/time_baseline_hazard_summary.csv")
+    rcs = pd.read_csv(ROOT / "results/A38_hf_dca_rcs/spline_partial_effects.csv")
+    dca = pd.read_csv(ROOT / "results/A38_hf_dca_rcs/dca_curves_grid.csv")
+    haz = pd.read_csv(ROOT / "results/A38_hf_dca_rcs/time_baseline_hazard_summary.csv")
 
     fig = plt.figure(figsize=(DOUBLE_W, 4.45))
     gs_top = fig.add_gridspec(1, 3, left=0.09, right=0.92, top=0.92, bottom=0.56, wspace=0.28)
@@ -613,7 +613,7 @@ def plot_fig5():
 # ---------------------------------------------------------------------------
 def plot_fig6():
     setup_style()
-    a42 = pd.read_csv(ROOT / "jbhi_experiments/results/A42_drift_gate_real_repair/public_summary/a42_drift_repair_paired_vs_global.csv")
+    a42 = pd.read_csv(ROOT / "results/A42_drift_gate_repair/a42_drift_repair_paired_vs_global.csv")
 
     fig = plt.figure(figsize=(DOUBLE_W, 3.45))
     gs = fig.add_gridspec(1, 2, width_ratios=[0.95, 1.20], wspace=0.52, left=0.14, right=0.98, top=0.87, bottom=0.16)
