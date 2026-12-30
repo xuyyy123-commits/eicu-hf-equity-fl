@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import argparse
 from pathlib import Path
 from time import perf_counter
 
@@ -572,8 +573,12 @@ def run_fold_worker(args):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Step 06: Zero-HF-Overlap Sepsis Cross-Syndrome Generalization & Drift Audit")
+    parser.add_argument("--data-dir", type=str, default="./eICU", help="Directory containing raw eICU-CRD v2.0 tables")
+    args = parser.parse_args()
+
     t0 = perf_counter()
-    root = Path(r".\eICU")
+    root = Path(args.data_dir).expanduser().resolve()
     data_path = root / "eicu_A41_sepsis_generalization/private_data/sepsis_cohort_13feat.csv.gz"
     pub_dir = root / "eicu_A41_sepsis_generalization/public_summary"
     priv_dir = root / "eicu_A41_sepsis_generalization/private_predictions"

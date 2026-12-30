@@ -39,7 +39,7 @@ from scipy.special import expit
 from scipy.stats import chi2
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRIPT_DIR))
+sys.path.insert(0, str(SCRIPT_DIR / 'common'))
 from jbhi_common import (  # noqa: E402
     C_FIXED,
     ID,
@@ -427,6 +427,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=str, default=".")
     parser.add_argument("--out-dir", type=str, default="./jbhi_experiments/results/A42_drift_gate_real_repair")
+    parser.add_argument("--run-30a", type=str, default=None, help="Optional Step 09a (A30a) run dir")
+    parser.add_argument("--run-34a", type=str, default=None, help="Optional Step 09b (A34a) run dir")
     args = parser.parse_args()
 
     data_root = Path(args.data_root)
@@ -435,12 +437,24 @@ def main() -> None:
     pub.mkdir(parents=True, exist_ok=True)
 
     # Import HF cohort loader from icdcs_systems so HF event/days_int match frozen pipeline bit-for-bit
+    def _discover_latest(base: Path, rel: str, explicit: str | None) -> Path:
+        if explicit:
+            p = Path(explicit).expanduser().resolve()
+            if (p / rel).is_file():
+                return p
+            raise FileNotFoundError(f"Explicit run dir missing {rel}: {p}")
+        cands = sorted([d for d in base.glob("*") if d.is_dir() and (d / rel).is_file()], key=lambda d: d.name)
+        if not cands:
+            raise FileNotFoundError(f"No run dir containing {rel} under {base}")
+        return cands[-1]
+
     def _load_hf_primary_standalone(root: Path) -> pd.DataFrame:
         eicu = root / "eICU"
         clean_dir = eicu / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data"
         df = pd.read_csv(clean_dir / "clean_features_primary_8826.csv.gz").set_index(ID, verify_integrity=True)
         tv = pd.read_csv(clean_dir / "clean_features_train_val_7495.csv.gz", usecols=[ID, "fold_within", "fold_hospital", "event"]).set_index(ID)
-        pat = pd.read_csv(eicu / "patient.csv.gz", usecols=[ID, "hospitaldischargeoffset", "hospitaldischargestatus"]).set_index(ID)
+        pat_file = eicu / "patient.csv.gz" if (eicu / "patient.csv.gz").is_file() else (eicu / "patient.csv")
+        pat = pd.read_csv(pat_file, usecols=[ID, "hospitaldischargeoffset", "hospitaldischargestatus"]).set_index(ID)
         df["fold_within"] = tv["fold_within"].reindex(df.index).fillna(-1).astype(int)
         df["fold_hospital"] = tv["fold_hospital"].reindex(df.index).fillna(-1).astype(int)
         df["event"] = tv["event"].reindex(df.index)
@@ -528,9 +542,11 @@ def main() -> None:
     # ------------------------------------------------------------------
     print("=== A42 Part 2: eICU Heart Failure (Negative Noise-Dominated Control) ===", flush=True)
     df_hf_prim = _load_hf_primary_standalone(data_root)
-    p_hf_wcv = pd.read_csv(data_root / "eICU/eicu_A30a_nested_models/20261201T041129Z_81748a37e76e/private_predictions/predictions_within_cv.csv.gz")
-    p_hf_val = pd.read_csv(data_root / "eICU/eicu_A30a_nested_models/20261201T041129Z_81748a37e76e/private_predictions/predictions_validation.csv.gz")
-    p_hf_tst = pd.read_csv(data_root / "eICU/eicu_A34a_final_test_eval/20261202T022611Z_ad7f7ca8b528/private_predictions/test_predictions_dev7495_to_test1331.csv.gz")
+    r30a = _discover_latest(data_root / "eICU/eicu_A30a_nested_models", "private_predictions/predictions_within_cv.csv.gz", args.run_30a)
+    r34a = _discover_latest(data_root / "eICU/eicu_A34a_final_test_eval", "private_predictions/test_predictions_dev7495_to_test1331.csv.gz", args.run_34a)
+    p_hf_wcv = pd.read_csv(r30a / "private_predictions/predictions_within_cv.csv.gz")
+    p_hf_val = pd.read_csv(r30a / "private_predictions/predictions_validation.csv.gz")
+    p_hf_tst = pd.read_csv(r34a / "private_predictions/test_predictions_dev7495_to_test1331.csv.gz")
 
     hf_tr = df_hf_prim.loc[df_hf_prim["split"].eq("train")].copy().reset_index(drop=True)
     hf_va = df_hf_prim.loc[df_hf_prim["split"].eq("validation")].copy().reset_index(drop=True)

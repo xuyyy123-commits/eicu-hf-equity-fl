@@ -22,7 +22,7 @@ from scipy.optimize import minimize
 from scipy.special import expit, logsumexp
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRIPT_DIR))
+sys.path.insert(0, str(SCRIPT_DIR / 'common'))
 from jbhi_common import (  # noqa: E402
     C_FIXED,
     FEATURES,
@@ -369,6 +369,12 @@ def compare_against_ref(pub_dir: Path, ref_dir: Path) -> None:
 def main():
     parser = argparse.ArgumentParser(description="A46: HF Institutional Equity, 4-Region LORO IECV & Fairness Audit")
     parser.add_argument(
+        "--data-root",
+        type=str,
+        default=".",
+        help="Workspace root containing eICU/ directory (default: current working directory)",
+    )
+    parser.add_argument(
         "--out-dir",
         type=str,
         default=None,
@@ -383,7 +389,7 @@ def main():
     args = parser.parse_args()
 
     t0 = perf_counter()
-    ws_root = Path(__file__).resolve().parents[2]
+    ws_root = Path(args.data_root).expanduser().resolve()
     out_root = Path(args.out_dir) if args.out_dir else (ws_root / "jbhi_experiments/results/A46_hf_regional_and_equity_audit")
     pub_dir = out_root / "public_summary"
     pub_dir.mkdir(parents=True, exist_ok=True)

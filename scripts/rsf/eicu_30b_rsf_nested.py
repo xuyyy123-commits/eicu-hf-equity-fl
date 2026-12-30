@@ -460,10 +460,10 @@ def run(root, clean_dir, step30a_dir, r_script_path, rscript_bin, cores):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", default=".")
-    parser.add_argument("--clean-dir", required=True, help="第28b步生成的 private_data 目录")
-    parser.add_argument("--step30a-dir", default=None, help="第30a步生成的 private_predictions 目录（用于配对单挑）")
-    parser.add_argument("--r-script", default="eicu_30b_rsf_fit.R", help="R 脚本路径")
+    parser.add_argument("--data-dir", default="./eICU")
+    parser.add_argument("--clean-dir", default="eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data", help="Step 00 private_data directory")
+    parser.add_argument("--step30a-dir", default=None, help="Optional Step 09a private_predictions directory")
+    parser.add_argument("--r-script", default=str(Path(__file__).resolve().parent / "eicu_30b_rsf_fit.R"), help="R script path")
     parser.add_argument("--rscript", default=None, help="Rscript 可执行文件路径（默认自动读取 eicu_A26_Rscript_path.txt）")
     parser.add_argument("--cores", type=int, default=4, help="RSF 使用 CPU 核数（默认4，单核请传1）")
     args = parser.parse_args()

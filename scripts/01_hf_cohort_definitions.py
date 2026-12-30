@@ -187,6 +187,7 @@ def main():
     parser.add_argument("--run-30a", default=None, help="Optional Step 30a run dir")
     parser.add_argument("--run-30b", default=None, help="Optional Step 30b run dir")
     parser.add_argument("--run-34a", default=None, help="Optional Step 34a run dir")
+    parser.add_argument("--cohort-only", action="store_true", help="Run cohort-definition sparsity audit only (skip downstream prediction subgroup merge)")
     args = parser.parse_args()
 
     data_dir = Path(args.data_dir)
@@ -201,10 +202,19 @@ def main():
     if not split_path.is_file():
         raise FileNotFoundError("Missing frozen split table: {}".format(split_path))
 
-    run29 = discover_run_dir(data_dir, "eicu_A29_reference_ladder", "private_predictions/predictions_validation.csv.gz", args.run_29)
-    run30a = discover_run_dir(data_dir, "eicu_A30a_nested_models", "private_predictions/predictions_validation.csv.gz", args.run_30a)
-    run30b = discover_run_dir(data_dir, "eicu_A30b_rsf_nested", "private_predictions/rsf_predictions_validation.csv.gz", args.run_30b)
-    run34a = discover_run_dir(data_dir, "eicu_A34a_final_test_eval", "private_predictions/test_predictions_dev7495_to_test1331.csv.gz", args.run_34a)
+    run29 = run30a = run30b = run34a = None
+    if not args.cohort_only:
+        try:
+            run29 = discover_run_dir(data_dir, "eicu_A29_reference_ladder", "private_predictions/predictions_validation.csv.gz", args.run_29)
+            run30a = discover_run_dir(data_dir, "eicu_A30a_nested_models", "private_predictions/predictions_validation.csv.gz", args.run_30a)
+            run34a = discover_run_dir(data_dir, "eicu_A34a_final_test_eval", "private_predictions/test_predictions_dev7495_to_test1331.csv.gz", args.run_34a)
+            try:
+                run30b = discover_run_dir(data_dir, "eicu_A30b_rsf_nested", "private_predictions/rsf_predictions_validation.csv.gz", args.run_30b)
+            except FileNotFoundError:
+                run30b = None
+                print("[INFO] Optional Step 30b RSF run not found; running prediction subgroups without RSF.", flush=True)
+        except FileNotFoundError as exc:
+            print(f"[INFO] Downstream prediction runs not yet present ({exc}); completing cohort-definition sparsity audit only.", flush=True)
 
     # 1. Read patient.csv cleanly
     p_header = list(pd.read_csv(patient_path, nrows=0).columns)
@@ -473,6 +483,10 @@ def main():
         out_summary / "primary_8826_diagnosis_audit.csv", index=False, encoding="utf-8"
     )
 
+    if run29 is None or run30a is None or run34a is None:
+        print(f"[DONE] Cohort-definition audit saved to {out_summary} (run after 01b/09a/09b to add subgroup model tables).", flush=True)
+        return
+
     # 5. Read-only subgroup performance sensitivity across frozen models
     is_primary_map = {int(sid): (best_prio(sid).lower() == "primary") for sid in p8826_df.index}
     if has_admitdx:
@@ -487,13 +501,14 @@ def main():
         tag = {"within_cv": "within_cv", "hospital_cv": "hospital_cv", "validation": "validation"}[proto]
         d29 = pd.read_csv(run29 / "private_predictions" / "predictions_{}.csv.gz".format(tag)).sort_values(ID).reset_index(drop=True)
         d30a = pd.read_csv(run30a / "private_predictions" / "predictions_{}.csv.gz".format(tag)).sort_values(ID).reset_index(drop=True)
-        d30b = pd.read_csv(run30b / "private_predictions" / "rsf_predictions_{}.csv.gz".format(tag)).sort_values(ID).reset_index(drop=True)
-        if not ((d29[ID].to_numpy() == d30a[ID].to_numpy()).all() and (d29[ID].to_numpy() == d30b[ID].to_numpy()).all()):
+        if not (d29[ID].to_numpy() == d30a[ID].to_numpy()).all():
             raise ValueError("Prediction ID alignment mismatch in protocol {}".format(proto))
         m = d29[[ID, "hospitalid", "y_death", "L1b_local_C01_fb_raw", "L2b_shared_counts_eb_smooth"]].copy()
         m["M3_cr_spline_fedavg_nested_cal"] = d30a["M3_cr_spline_fedavg_nested_cal"].to_numpy(dtype=float)
         m["M3_cr_spline_central_nested_cal"] = d30a["M3_cr_spline_central_nested_cal"].to_numpy(dtype=float)
-        m["rsf_nested_cal"] = d30b["rsf_nested_cal"].to_numpy(dtype=float)
+        if run30b is not None:
+            d30b = pd.read_csv(run30b / "private_predictions" / "rsf_predictions_{}.csv.gz".format(tag)).sort_values(ID).reset_index(drop=True)
+            m["rsf_nested_cal"] = d30b["rsf_nested_cal"].to_numpy(dtype=float)
         return m
 
     metric_rows = []
@@ -553,7 +568,7 @@ def main():
             d_sg = int(np.sum(y_sg == 1))
 
             for mcol, mlabel in models:
-                if sg_df[mcol].isna().any():
+                if mcol not in sg_df.columns or sg_df[mcol].isna().any():
                     continue
                 bp, bh, auc = eval_subgroup_metrics(y_sg, h_sg, sg_df[mcol].to_numpy(dtype=float))
                 metric_rows.append({
@@ -571,7 +586,7 @@ def main():
                 })
 
             for ckey, col_a, col_b in contrasts:
-                if sg_df[col_a].isna().any() or sg_df[col_b].isna().any():
+                if col_a not in sg_df.columns or col_b not in sg_df.columns or sg_df[col_a].isna().any() or sg_df[col_b].isna().any():
                     continue
                 ci_res = paired_cluster_bootstrap(
                     y_sg,

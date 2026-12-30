@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import argparse
 from pathlib import Path
 from time import perf_counter
 
@@ -399,11 +400,15 @@ def run_tier_task(args):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Step 03: 7-Tier Feature-Contract Pareto & Anti-Confounding Ablation")
+    parser.add_argument("--data-dir", type=str, default="./eICU", help="Directory containing raw eICU-CRD v2.0 tables")
+    args = parser.parse_args()
+
     t0 = perf_counter()
-    root = Path(r".\eICU")
+    root = Path(args.data_dir).expanduser().resolve()
     ext_path = root / "eicu_A40_feature_pareto/private_data/hf_8826_ext_features.csv.gz"
     tv_path = root / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/clean_features_train_val_7495.csv.gz"
-    pat_path = root / "patient.csv.gz"
+    pat_path = root / "patient.csv.gz" if (root / "patient.csv.gz").is_file() else (root / "patient.csv")
 
     df = pd.read_csv(ext_path)
     tv = pd.read_csv(tv_path, usecols=[ID, "fold_within", "fold_hospital", "event", "time_days"]).set_index(ID)

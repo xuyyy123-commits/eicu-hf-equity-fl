@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRIPT_DIR))
+sys.path.insert(0, str(SCRIPT_DIR / 'common'))
 from jbhi_common import (  # noqa: E402
     C_FIXED,
     ID,

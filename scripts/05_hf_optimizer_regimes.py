@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import argparse
 from pathlib import Path
 from time import perf_counter
 
@@ -745,13 +746,43 @@ def comm_mb(optimizer, q, R):
     return round(mult * 2.0 * k_ref * 78 * BYTES_PER_F64 * R / BYTES_PER_MB, 4)
 
 
+
+def discover_latest_run(base_dir: Path, rel_marker: str, explicit: str | None = None) -> Path:
+    if explicit:
+        p = Path(explicit).expanduser().resolve()
+        if (p / rel_marker).is_file():
+            return p
+        raise FileNotFoundError(f"Explicit run dir missing {rel_marker}: {p}")
+    cands = sorted(
+        [d for d in base_dir.glob("*") if d.is_dir() and (d / rel_marker).is_file()],
+        key=lambda d: d.name,
+    )
+    if not cands:
+        raise FileNotFoundError(f"No run directory containing {rel_marker} found under {base_dir}")
+    return cands[-1]
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Step 05: HF Federated Optimizer Regimes (FedAvg / FedAvgM / FedProx / SCAFFOLD)")
+    parser.add_argument("--data-dir", type=str, default="./eICU", help="Directory containing raw eICU-CRD v2.0 tables")
+    parser.add_argument("--run-34a", type=str, default=None, help="Optional Step 09b (A34a) run dir for regression parity gate")
+    args = parser.parse_args()
+
     t0 = perf_counter()
-    root = Path(r".\eICU")
+    root = Path(args.data_dir).expanduser().resolve()
     tv_path = root / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/clean_features_train_val_7495.csv.gz"
     p8826_path = root / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/clean_features_primary_8826.csv.gz"
-    pat_path = root / "patient.csv.gz"
-    a34a_pred_path = root / "eicu_A34a_final_test_eval/20261202T022611Z_ad7f7ca8b528/private_predictions/test_predictions_dev7495_to_test1331.csv.gz"
+    pat_path = root / "patient.csv.gz" if (root / "patient.csv.gz").is_file() else (root / "patient.csv")
+    a34a_pred_path = None
+    try:
+        r34a = discover_latest_run(
+            root / "eicu_A34a_final_test_eval",
+            "private_predictions/test_predictions_dev7495_to_test1331.csv.gz",
+            args.run_34a,
+        )
+        a34a_pred_path = r34a / "private_predictions/test_predictions_dev7495_to_test1331.csv.gz"
+    except FileNotFoundError:
+        print("[A39] Note: Step 09b (A34a) run not found; skipping optional A34a parity check.", flush=True)
 
     tv = pd.read_csv(tv_path)
     p8826 = pd.read_csv(p8826_path)
@@ -774,15 +805,16 @@ def main():
     dev_df = tv.copy().reset_index(drop=True)
     test_df = test_df.reset_index(drop=True)
 
-    # 0. Unit regression check (<1e-12) against frozen A34a FedAvg (E=5, R=150, lr=0.20)
-    b_reg = prepare_bundle(dev_df, test_df)
-    saved_reg, div_reg = run_fl_optimizer(b_reg, "fedavg", local_steps=5, rounds=150, lr=0.20, checkpoints={150})
-    p_reg = predict_cr_risk(b_reg["v"], saved_reg[150])
-    a34a = pd.read_csv(a34a_pred_path).set_index(ID).reindex(test_df[ID].to_numpy())
-    max_reg_diff = float(np.max(np.abs(p_reg - a34a["M3_cr_spline_fedavg_C01_raw"].to_numpy(dtype=float))))
-    print(f"[A39] Regression gate vs frozen A34a FedAvg raw: max_abs_diff = {max_reg_diff:.3e}", flush=True)
-    if div_reg or max_reg_diff > 1e-11:
-        raise ValueError(f"Regression check FAILED: max_abs_diff={max_reg_diff}")
+    # 0. Unit regression check (<1e-12) against A34a FedAvg (E=5, R=150, lr=0.20) when available
+    if a34a_pred_path is not None and a34a_pred_path.is_file():
+        b_reg = prepare_bundle(dev_df, test_df)
+        saved_reg, div_reg = run_fl_optimizer(b_reg, "fedavg", local_steps=5, rounds=150, lr=0.20, checkpoints={150})
+        p_reg = predict_cr_risk(b_reg["v"], saved_reg[150])
+        a34a = pd.read_csv(a34a_pred_path).set_index(ID).reindex(test_df[ID].to_numpy())
+        max_reg_diff = float(np.max(np.abs(p_reg - a34a["M3_cr_spline_fedavg_C01_raw"].to_numpy(dtype=float))))
+        print(f"[A39] Regression gate vs A34a FedAvg raw: max_abs_diff = {max_reg_diff:.3e}", flush=True)
+        if div_reg or max_reg_diff > 1e-11:
+            raise ValueError(f"Regression check FAILED: max_abs_diff={max_reg_diff}")
 
     # Build all outer fold tasks
     tasks = []

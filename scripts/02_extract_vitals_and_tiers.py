@@ -16,6 +16,7 @@ Strictly follows locked v2 blueprint (paper_manuscript/jbi_expansion_plans_v2.md
 from datetime import datetime, timezone
 import hashlib
 import json
+import argparse
 from pathlib import Path
 import re
 import sys
@@ -178,14 +179,26 @@ def summarize_hourly_matrices(ids, matrices, variables):
     return out
 
 
+def find_raw_table(root: Path, stem: str) -> Path:
+    for ext in (".csv.gz", ".csv"):
+        p = root / f"{stem}{ext}"
+        if p.is_file():
+            return p
+    raise FileNotFoundError(f"Missing {stem}.csv.gz (or .csv) under {root}")
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Step 02: Extract extended vitals, APACHE-IV, and Sepsis cohort from eICU-CRD v2.0")
+    parser.add_argument("--data-dir", type=str, default="./eICU", help="Directory containing raw eICU-CRD v2.0 tables")
+    args = parser.parse_args()
+
     t0 = monotonic()
-    root = Path(r".\eICU")
+    root = Path(args.data_dir).expanduser().resolve()
     hf_frozen_path = root / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/clean_features_primary_8826.csv.gz"
-    patient_path = root / "patient.csv.gz"
-    diag_path = root / "diagnosis.csv.gz"
-    apache_path = root / "apachePatientResult.csv.gz"
-    vital_path = root / "vitalPeriodic.csv"
+    patient_path = find_raw_table(root, "patient")
+    diag_path = find_raw_table(root, "diagnosis")
+    apache_path = find_raw_table(root, "apachePatientResult")
+    vital_path = find_raw_table(root, "vitalPeriodic")
 
     # 1. Load frozen HF 8,826
     hf_frozen = pd.read_csv(hf_frozen_path)

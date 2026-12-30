@@ -1302,9 +1302,9 @@ def run(root, clean_dir, r_script_path, rscript_bin, cores, skip_rsf=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", default=".")
-    parser.add_argument("--clean-dir", required=True, help="第28b步 private_data 目录")
-    parser.add_argument("--r-script", default="./eicu_34a_rsf_test.R")
+    parser.add_argument("--data-dir", default="./eICU")
+    parser.add_argument("--clean-dir", default="eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data", help="Step 00 private_data directory")
+    parser.add_argument("--r-script", default=str(Path(__file__).resolve().parent / "rsf" / "eicu_34a_rsf_test.R"))
     parser.add_argument("--rscript", default="")
     parser.add_argument("--cores", type=int, default=4)
     parser.add_argument("--skip-rsf", action="store_true", help="跳过R随机森林（仅用于无R环境的本地快速测试）")

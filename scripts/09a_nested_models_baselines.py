@@ -951,8 +951,8 @@ def run(root, clean_dir, n_repeats=0):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", default=".")
-    parser.add_argument("--clean-dir", required=True, help="第28b步生成的 private_data 目录")
+    parser.add_argument("--data-dir", default="./eICU")
+    parser.add_argument("--clean-dir", default="eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data", help="Step 00 private_data directory")
     parser.add_argument("--repeats", type=int, default=0, help="额外重复外层五折次数（默认0先完成主嵌套方案；可设为2）")
     args = parser.parse_args()
 

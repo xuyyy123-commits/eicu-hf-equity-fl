@@ -8,9 +8,12 @@ unseen-hospital CV directly from raw PhysioNet eICU-CRD v2.0 tables:
   - diagnosis.csv.gz (or .csv)
   - vitalPeriodic.csv.gz (or .csv)
 
-Output is written to:
-  <eicu-dir>/eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/
-so all downstream scripts (02 through 09c) locate the frozen tables automatically.
+Outputs written under <eicu-dir>:
+  - eicu_hf_baseline_split.csv
+  - eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/
+      clean_features_primary_8826.csv.gz
+      clean_features_train_val_7495.csv.gz
+      features.txt
 """
 from __future__ import annotations
 
@@ -207,6 +210,10 @@ def main() -> None:
         f"[COHORT] N={len(subjects):,}, K={subjects['hospitalid'].nunique()}, "
         f"deaths={int(subjects['event'].eq(1).sum())} ({subjects['event'].eq(1).mean():.4%}), "
         f"splits={subjects['split'].value_counts().to_dict()}"
+    )
+    # Write baseline split file required by 01_hf_cohort_definitions.py
+    subjects[["hospitalid", "split"]].reset_index().to_csv(
+        eicu_dir / "eicu_hf_baseline_split.csv", index=False
     )
     if args.skip_vitals:
         return

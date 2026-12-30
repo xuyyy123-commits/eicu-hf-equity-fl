@@ -1,0 +1,15 @@
+﻿protocol,status_type,status,patients,patients_pct,hospitals_involved
+within_cv,status_strict,fitted_3class,5375,87.3984,135
+within_cv,status_strict,missing_death_class,760,12.3577,93
+within_cv,status_strict,missing_nondeath_class,15,0.2439,5
+within_cv,status_l1,fitted_3class,5375,87.3984,135
+within_cv,status_l1,fallback_zero_death,760,12.3577,93
+within_cv,status_l1,fitted_partial_with_death,15,0.2439,5
+hospital_cv,status_strict,no_local_train,6168,100.0,196
+hospital_cv,status_l1,no_local_train,6168,100.0,196
+validation,status_strict,fitted_3class,1198,90.2788,136
+validation,status_strict,missing_death_class,125,9.4197,46
+validation,status_strict,missing_nondeath_class,4,0.3014,3
+validation,status_l1,fitted_3class,1198,90.2788,136
+validation,status_l1,fallback_zero_death,125,9.4197,46
+validation,status_l1,fitted_partial_with_death,4,0.3014,3
