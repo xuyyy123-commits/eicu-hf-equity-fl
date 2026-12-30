@@ -35,7 +35,7 @@ python scripts/05b_verify_sum_to_zero_lossless.py
 python scripts/10_generate_paper_figures.py --results-dir ./results --out-dir ./figures_repro
 ```
 
-> **Note on Figures**: `figures/fig2_*.png` through `figures/fig6_*.png` are 100% pixel-reproduced by `scripts/10_generate_paper_figures.py`. `figures/graphical_abstract.png` and `figures/fig1_hf_study_design_and_definitions.png` are the vector-refined schematic versions used in the final manuscript (while `10_generate_paper_figures.py` also renders programmatic drafts of both).
+> **Note on Figures**: `figures/fig2_*.png` through `figures/fig6_*.png` are 100% pixel-reproduced by `scripts/10_generate_paper_figures.py`. `figures/graphical_abstract.png` and `figures/fig1_hf_study_design_and_definitions.png` are the vector-refined Figma schematic versions used in the final manuscript (while `10_generate_paper_figures.py` also renders programmatic drafts of both).
 
 ## Full End-to-End Reproduction (Requires Credentialed eICU-CRD v2.0)
 
