@@ -198,7 +198,7 @@ def audit_and_fit_citl(
 
     K = len(elig_hids)
     df_q = max(K - 1, 1)
-    # Zero-centered Cochran Q (matches ICDCS Algorithm 2 drift_gate.py)
+    # Zero-centered Cochran Q over eligible sites
     q_zero = float(np.sum(np.square(elig_z))) if K > 0 else 0.0
     p_zero = float(1.0 - chi2.cdf(q_zero, df_q)) if K >= 2 else 1.0
     i2_zero = max(0.0, (q_zero - df_q) / q_zero) * 100.0 if q_zero > 0 else 0.0
@@ -436,7 +436,7 @@ def main() -> None:
     pub = out_root / "public_summary"
     pub.mkdir(parents=True, exist_ok=True)
 
-    # Import HF cohort loader from icdcs_systems so HF event/days_int match frozen pipeline bit-for-bit
+    # Load primary HF cohort via shared local loader so event/days_int match frozen pipeline bit-for-bit
     def _discover_latest(base: Path, rel: str, explicit: str | None) -> Path:
         if explicit:
             p = Path(explicit).expanduser().resolve()

@@ -308,11 +308,13 @@ def load_hf_8826_with_hospital_meta(ws_root: Path) -> pd.DataFrame:
         eicu / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/clean_features_train_val_7495.csv.gz",
         usecols=[ID, "fold_within", "fold_hospital", "event"],
     ).set_index(ID)
+    pat_file = eicu / "patient.csv.gz" if (eicu / "patient.csv.gz").is_file() else (eicu / "patient.csv")
+    hosp_file = eicu / "hospital.csv.gz" if (eicu / "hospital.csv.gz").is_file() else (eicu / "hospital.csv")
     pat = pd.read_csv(
-        eicu / "patient.csv.gz",
+        pat_file,
         usecols=[ID, "hospitaldischargeoffset", "hospitaldischargestatus"],
     ).set_index(ID)
-    hosp = pd.read_csv(eicu / "hospital.csv.gz")
+    hosp = pd.read_csv(hosp_file)
 
     df = df.set_index(ID, verify_integrity=True)
     df["fold_within"] = tv["fold_within"].reindex(df.index).fillna(-1).astype(int)

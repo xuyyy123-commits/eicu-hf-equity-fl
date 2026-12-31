@@ -74,12 +74,12 @@ eicu-hf-equity-fl/
     ├── 00_build_primary_hf_cohort.py          # Deterministic HF cohort & split construction
     ├── 01_hf_cohort_definitions.py            # 6 HF ICD definitions & sparsity audit
     ├── 01b_reference_ladder_A29.py            # Local / EB / Global reference ladder
-    ├── 02_extract_vitals_and_tiers.py         # F0-F5b feature extraction & unit normalization
+    ├── 02_extract_vitals_and_tiers.py         # F0-F5b extraction, QC filtering, Fahrenheit audit & 0-HF sepsis build
     ├── 03_feature_contract_pareto.py          # Three-track anti-confounding evaluation (B1/B2)
     ├── 04_hf_regional_and_equity_audit.py     # 4-region LORO IECV & institutional/sex/age equity
     ├── 05_hf_optimizer_regimes.py             # HF federated optimizer comparisons
     ├── 05b_verify_sum_to_zero_lossless.py     # Proposition 1 exact float64 lossless check
-    ├── 06_sepsis_cross_syndrome_cohort.py     # Zero-HF-overlap sepsis cohort construction
+    ├── 06_sepsis_cross_syndrome_cohort.py     # Zero-HF-overlap sepsis ladder, sparsity & drift evaluation
     ├── 07_sepsis_optimizer_regimes.py         # Sepsis optimizer verification (locked test)
     ├── 08_drift_gate_dl_eb_repair.py          # Bidirectional Cochran Q/I^2 + DL-EB gating
     ├── 09a_nested_models_baselines.py         # Nested 5-fold CV baselines
@@ -102,7 +102,7 @@ eicu-hf-equity-fl/
 | **Table III & Fig. 3** | 4-region LORO IECV (`K=174`), academic/large-only equity deficits, demographic fairness | `04_hf_regional_and_equity_audit.py` | `results/A46_hf_regional_and_equity_audit/` |
 | **Table IV & Fig. 4** | Federated optimizer regimes (`E=5`, equal-byte, `q=0.25` CRN, `E=75`) on HF & Sepsis | `05_hf_optimizer_regimes.py`, `06_sepsis_cross_syndrome_cohort.py`, `07_sepsis_optimizer_regimes.py` | `results/A39_hf_optimizers/`, `results/A44_sepsis_optimizers/` |
 | **Table V, Figs. 5–6** | 3-knot RCS, DCA utility, RSF benchmark, zero-death paradox, bidirectional drift gating | `08_drift_gate_dl_eb_repair.py`, `09a`–`09d`, `rsf/` | `results/A30a_*`, `A30b_*`, `A32_*`, `A34a_*`, `A38_*`, `A42_*` |
-| **Proposition 1** | Lossless `2(d+7)` sum-to-zero softmax compression (`-33.3%` parameters, max diff `<= 3.33e-16`) | `05b_verify_sum_to_zero_lossless.py` | Runs standalone (no external data needed) |
+| **Proposition 1** | Lossless `2(d+7)` sum-to-zero softmax compression (`-33.3%` parameters, max diff `<= 3.34e-16`) | `05b_verify_sum_to_zero_lossless.py` | Runs standalone (no external data needed) |
 | **Figs. 2–6 (PNG)** | Publication data plots reproduced from `results/` CSVs | `10_generate_paper_figures.py` | Outputs to `./figures_repro/` |
 
 ---
@@ -155,7 +155,7 @@ python scripts/10_generate_paper_figures.py --results-dir ./results --out-dir ./
   `PASS: 0 privacy columns, 0 raw data files, 0 conference overlap tokens, 0 personal paths/IPs, 0 syntax errors.`
 - `verify_paper_tables_from_results.py` prints:  
   `29/29 checks PASSED` across Tables I–V.
-- `05b_verify_sum_to_zero_lossless.py` confirms `-33.33%` parameter compression (`78 -> 52` DOF on `F1`) with maximum `float64` probability discrepancy `<= 3.33e-16`.
+- `05b_verify_sum_to_zero_lossless.py` confirms `-33.33%` parameter compression (`78 -> 52` DOF on `F1`) with maximum `float64` probability discrepancy `<= 3.34e-16`.
 - `10_generate_paper_figures.py` writes regenerated PNGs into `./figures_repro/` matching `figures/fig2_*.png`–`figures/fig6_*.png`.
 
 > **Note on Schematic Figures:** `figures/fig2_*.png` through `figures/fig6_*.png` are 100% reproduced by `scripts/10_generate_paper_figures.py`. `figures/graphical_abstract.png` and `figures/fig1_hf_study_design_and_definitions.png` are the vector-refined Figma schematics used in the final manuscript (programmatic drafts are also produced by `10_generate_paper_figures.py`).
@@ -192,7 +192,8 @@ python scripts/09b_heldout_test_eval.py --data-dir ./eICU --skip-rsf
 
 # Optional nonlinear RSF benchmark (requires R >= 4.2 + R package 'randomForestSRC'):
 # Rscript -e "install.packages('randomForestSRC', repos='https://cloud.r-project.org')"
-# python scripts/rsf/eicu_30b_rsf_nested.py --data-dir ./eICU
+# Pass --step30a-dir <latest_A30a_run_dir> to also compute paired RSF-vs-FedAvg comparisons:
+# python scripts/rsf/eicu_30b_rsf_nested.py --data-dir ./eICU --step30a-dir ./eICU/eicu_A30a_nested_models/<run_id>
 # python scripts/09b_heldout_test_eval.py --data-dir ./eICU
 
 # -------------------------------------------------------------------------
@@ -221,6 +222,8 @@ You can inspect CLI flags for any script at any time with:
 ```bash
 python scripts/<script_name>.py --help
 ```
+
+> **Note on Re-Plotting Fresh Stage 1–3 Outputs:** Each Stage 1–3 script writes strictly aggregate CSVs into its own `public_summary/` folder (under `./eICU/eicu_A*/` or `--out-dir`). To regenerate figures from freshly reproduced runs rather than the pre-shipped `./results/` summaries, copy each run's `public_summary/*.csv` into the matching `A*` subfolder layout shown in Section 2 and pass that directory to `scripts/10_generate_paper_figures.py --results-dir <dir>`.
 
 ---
 

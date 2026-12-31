@@ -266,7 +266,7 @@ def plot_fig2():
         ("F3_resp", "F3_resp_pure_cal", "F3 +Resp (86.9%)", PAL["navy"], (-66, 12)),
         ("F4a_temp", "F4a_temp_pure_cal", "F4a +Temp\n(10.4%; 107 excl)", PAL["amber"], (14, -18)),
         ("F4b_map", "F4b_map_pure_cal", "F4b +MAP\n(14.5%; 80 excl)", PAL["purple"], (14, 10)),
-        ("F5a_aps_on_F1", "F5a_aps_on_F1_pure_cal", "F5a +APS (85.9%)\n14 zero-APACHE excl", PAL["vermilion"], (-86, -4)),
+        ("F5a_aps_on_F1", "F5a_aps_on_F1_pure_cal", "F5a +APS (85.9%)\n15 excl. (14 0-APACHE)", PAL["vermilion"], (-92, -4)),
     ]
     for ck, mk, lbl, col, (dx, dy) in pts:
         x_v = float(cov.loc[ck, "complete_patients_pct"])
@@ -620,16 +620,27 @@ def plot_fig6():
     fig = plt.figure(figsize=(DOUBLE_W, 3.45))
     gs = fig.add_gridspec(1, 2, width_ratios=[0.95, 1.20], wspace=0.52, left=0.14, right=0.98, top=0.87, bottom=0.16)
 
-    # Panel (a)
+    # Panel (a): Load zero-death paradox rows dynamically from results/ CSVs
     ax0 = fig.add_subplot(gs[0, 0])
     ax0.set_title("(a) Zero-Death Paradox: CV vs. Test", fontsize=7.5, fontweight="bold", loc="left", pad=8)
+    a32 = pd.read_csv(RES_DIR / "A32_hospital_heterogeneity/stratified_gain_and_gap.csv")
+    a34a = pd.read_csv(RES_DIR / "A34a_final_test_eval/test_stratified_subgroups.csv")
+    a41 = pd.read_csv(RES_DIR / "A41_sepsis_cohort/sepsis_sparsity_stratification.csv")
+
+    r_hf_w0 = a32[(a32["protocol"] == "within_cv") & (a32["stratum_label"] == "0_deaths") & (a32["contrast_label"] == "collab_gain_local_to_fed_spline_cal")].iloc[0]
+    r_hf_t0 = a34a[(a34a["protocol"] == "dev7495_to_test1331") & (a34a["stratum_label"] == "0_deaths") & (a34a["contrast_label"] == "collab_gain_local_to_fed_spline_cal")].iloc[0]
+    r_hf_t10 = a34a[(a34a["protocol"] == "dev7495_to_test1331") & (a34a["stratum_label"] == "lt_10_deaths") & (a34a["contrast_label"] == "collab_gain_local_to_fed_spline_cal")].iloc[0]
+    r_sp_w0 = a41[(a41["cohort"] == "sepsis_zero_hf_primary") & (a41["protocol"] == "within_cv") & (a41["stratum"] == "0_deaths")].iloc[0]
+    r_sp_t0 = a41[(a41["cohort"] == "sepsis_zero_hf_primary") & (a41["protocol"] == "locked_test") & (a41["stratum"] == "0_deaths")].iloc[0]
+    r_sp_t10 = a41[(a41["cohort"] == "sepsis_zero_hf_primary") & (a41["protocol"] == "locked_test") & (a41["stratum"] == "lt10_deaths_all")].iloc[0]
+
     cats = [
-        ("HF 0-Death\nWithin-CV", -0.00887, -0.01186, -0.00665, PAL["vermilion"]),
-        ("HF 0-Death\nHeld-Out Test", 0.01108, -0.00304, 0.02573, PAL["navy"]),
-        ("HF <10-Death\nHeld-Out Test", 0.00866, 0.00444, 0.01326, PAL["sky"]),
-        ("Sepsis 0-Death\nWithin-CV", -0.01530, -0.02081, -0.01145, "#922B21"),
-        ("Sepsis 0-Death\nLocked Test", 0.03046, -0.00016, 0.07579, PAL["teal"]),
-        ("Sepsis <10-Death\nLocked Test", 0.01719, 0.01030, 0.02534, "#145A32"),
+        ("HF 0-Death\nWithin-CV", float(r_hf_w0["diff_patient"]), float(r_hf_w0["ci95_low_patient"]), float(r_hf_w0["ci95_high_patient"]), PAL["vermilion"]),
+        ("HF 0-Death\nHeld-Out Test", float(r_hf_t0["diff_patient"]), float(r_hf_t0["ci95_low_patient"]), float(r_hf_t0["ci95_high_patient"]), PAL["navy"]),
+        ("HF <10-Death\nHeld-Out Test", float(r_hf_t10["diff_patient"]), float(r_hf_t10["ci95_low_patient"]), float(r_hf_t10["ci95_high_patient"]), PAL["sky"]),
+        ("Sepsis 0-Death\nWithin-CV", float(r_sp_w0["total_gain_db_pat"]), float(r_sp_w0["total_gain_ci_lo"]), float(r_sp_w0["total_gain_ci_hi"]), "#922B21"),
+        ("Sepsis 0-Death\nLocked Test", float(r_sp_t0["total_gain_db_pat"]), float(r_sp_t0["total_gain_ci_lo"]), float(r_sp_t0["total_gain_ci_hi"]), PAL["teal"]),
+        ("Sepsis <10-Death\nLocked Test", float(r_sp_t10["total_gain_db_pat"]), float(r_sp_t10["total_gain_ci_lo"]), float(r_sp_t10["total_gain_ci_hi"]), "#145A32"),
     ]
     y0 = np.arange(len(cats))
     for i, (_, pt, lo, hi, col) in enumerate(cats):

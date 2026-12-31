@@ -35,7 +35,6 @@ SEPSIS_RE = re.compile(
     r"(?<![A-Z0-9.])(?:038(?:\.?[0-9A-Z]+)?|995\.?91|995\.?92|785\.?52|A40(?:\.?[0-9A-Z]+)?|A41(?:\.?[0-9A-Z]+)?|R65\.?2[0-9A-Z]*)(?![A-Z0-9.])",
     re.IGNORECASE,
 )
-BACTEREMIA_ONLY_RE = re.compile(r"(?<![A-Z0-9.])R78\.?81(?![A-Z0-9.])", re.IGNORECASE)
 
 VITAL_COLS = ("heartrate", "sao2", "respiration", "temperature", "systemicmean", "systemicsystolic")
 
@@ -72,14 +71,8 @@ def classify_7d_outcome_and_days(df):
 
 
 def sha256_dedup_uniquepid(df, salt="dedup-v1|"):
-    """Match eicu_01/35b deterministic SHA-256 index-stay selection per uniquepid."""
+    """Outcome-blind deterministic SHA-256 index-stay selection per uniquepid."""
     keys = [hashlib.sha256((salt + str(s)).encode()).hexdigest() for s in df[ID].to_numpy()]
-    tmp = df.copy()
-    tmp["_dedup_key"] = keys
-    tmp = tmp.sort_values(["uniquepid", "hospitaladmitoffset", "_dedup_key"], kind="mergesort")
-    # Pick earliest ICU stay / deterministic tie-break per uniquepid matching eicu_35b
-    # Wait: check exact eicu_01/35b rule: sort by uniquepid, patienthealthsystemstayid/stayid hash
-    # Using deterministic SHA-256 on stay_id alone guarantees outcome-blind single stay per uniquepid
     tmp = df.copy()
     tmp["_dedup_key"] = keys
     tmp = tmp.sort_values(["uniquepid", "_dedup_key"], kind="mergesort")
@@ -311,6 +304,9 @@ def main():
     rows_read = 0
     matched_rows = 0
     temp_gt45_raw = 0
+    hf_id_set = set(hf_ids.tolist())
+    hf_temp_gt45_vals = []
+    hf_temp_gt45_stays = set()
     next_log = 20000000
     usecols = [ID, "observationoffset"] + list(VITAL_COLS)
 
@@ -322,13 +318,20 @@ def main():
         if keep.any():
             matched_rows += int(keep.sum())
             positions = pos[keep]
+            kept_sids = block.loc[keep, ID].to_numpy()
             hour = (minute[keep] // 60.0).astype(np.int32)
             sub_dict = {"hour_key": (positions * 24 + hour).astype(np.int32)}
             any_present = np.zeros(len(positions), dtype=bool)
             for var in VITAL_COLS:
                 raw = pd.to_numeric(block.loc[keep, var], errors="coerce").to_numpy(dtype=float)
                 if var == "temperature":
-                    temp_gt45_raw += int(np.sum(np.isfinite(raw) & (raw > 45.0)))
+                    gt45_m = np.isfinite(raw) & (raw > 45.0)
+                    temp_gt45_raw += int(np.sum(gt45_m))
+                    if gt45_m.any():
+                        hf_gt45_m = gt45_m & np.isin(kept_sids, list(hf_id_set))
+                        if hf_gt45_m.any():
+                            hf_temp_gt45_vals.append(raw[hf_gt45_m])
+                            hf_temp_gt45_stays.update(int(x) for x in kept_sids[hf_gt45_m])
                 bad = qc_invalid_mask(raw, var)
                 cleaned = np.where(np.isfinite(raw) & (~bad), raw, np.nan)
                 sub_dict[var] = cleaned
@@ -458,10 +461,20 @@ def main():
             "hospitals_100": int((h_rate >= 1.0 - 1e-12).sum()),
         }
 
+    hf_gt45_arr = np.concatenate(hf_temp_gt45_vals) if hf_temp_gt45_vals else np.array([], dtype=float)
+    hf_gt45_hospitals = int(a40_df.loc[a40_df[ID].isin(hf_temp_gt45_stays), "hospitalid"].nunique()) if hf_temp_gt45_stays else 0
     a40_audit = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "rows_scanned_vitalPeriodic": rows_read,
         "temp_gt45_raw_count": temp_gt45_raw,
+        "hf_temp_gt45_fahrenheit_audit": {
+            "n_rows": int(len(hf_gt45_arr)),
+            "n_stays": int(len(hf_temp_gt45_stays)),
+            "n_hospitals": hf_gt45_hospitals,
+            "min_val": float(np.min(hf_gt45_arr)) if len(hf_gt45_arr) else None,
+            "median_val": float(np.median(hf_gt45_arr)) if len(hf_gt45_arr) else None,
+            "max_val": float(np.max(hf_gt45_arr)) if len(hf_gt45_arr) else None,
+        },
         "hf_12feat_max_abs_diff_vs_frozen": max(max_diffs.values()),
         "elapsed_seconds": round(monotonic() - t0, 1),
         "coverage_summary": {

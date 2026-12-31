@@ -2,11 +2,11 @@
 """Step 05b: Exact float64 Verification of Proposition 1 — Sum-to-Zero 2(d+7) Lossless Equivalence.
 
 Verifies numerically (without requiring eICU data) that for any feature dimension d (including
-F1 d=19 -> 78 vs 52 coordinates and F5b d=42 -> 147 vs 98 coordinates), projecting the
+F1 d=19 -> 78 vs 52 coordinates and F5b d=21 -> 84 vs 56 coordinates), projecting the
 3-class discrete-time competing-risks softmax parameter matrix onto the sum-to-zero hyperplane
 (w_0 + w_1 + w_2 = 0) reduces transmitted coordinates by exactly 33.33% while preserving
-identical L2-regularized gradient/FedAvg trajectories and predicted 7-day CIF probabilities
-to float64 machine precision (max abs diff <= 3.33e-16).
+identical L2-regularized multinomial SGD trajectories and predicted probabilities
+to float64 machine precision (max abs diff <= 3.34e-16).
 """
 from __future__ import annotations
 

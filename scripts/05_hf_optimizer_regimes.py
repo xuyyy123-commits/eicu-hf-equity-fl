@@ -806,6 +806,7 @@ def main():
     test_df = test_df.reset_index(drop=True)
 
     # 0. Unit regression check (<1e-12) against A34a FedAvg (E=5, R=150, lr=0.20) when available
+    max_reg_diff = None
     if a34a_pred_path is not None and a34a_pred_path.is_file():
         b_reg = prepare_bundle(dev_df, test_df)
         saved_reg, div_reg = run_fl_optimizer(b_reg, "fedavg", local_steps=5, rounds=150, lr=0.20, checkpoints={150})

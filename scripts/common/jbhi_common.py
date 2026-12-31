@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import expit, logsumexp
-from scipy.stats import chi2, rankdata
+from scipy.stats import rankdata
 
 ID = "patientunitstayid"
 FEATURES = ["age"] + [
@@ -397,7 +397,7 @@ def paired_hosp_bootstrap(y: np.ndarray, hids: np.ndarray, p_ref: np.ndarray, p_
             return float("nan")
         if np.all(arr == 0.0):
             return 1.0
-        return max(1.0 / float(len(arr) + 1), 2.0 * min(float(np.mean(arr <= 0.0)), float(np.mean(arr >= 0.0))))
+        return min(1.0, max(1.0 / float(len(arr) + 1), 2.0 * min(float(np.mean(arr <= 0.0)), float(np.mean(arr >= 0.0)))))
 
     return {
         "delta_brier_patient": pt_db_pat,

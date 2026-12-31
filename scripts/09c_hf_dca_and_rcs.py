@@ -75,12 +75,6 @@ def discover_latest_run(base_dir: Path, rel_marker: str, explicit: str | None = 
     return cands[-1]
 
 
-def fast_softmax(logits: np.ndarray) -> np.ndarray:
-    m = np.max(logits, axis=1, keepdims=True)
-    e = np.exp(logits - m)
-    return e / np.sum(e, axis=1, keepdims=True)
-
-
 def design_day(x_std: np.ndarray, day: int) -> np.ndarray:
     n = x_std.shape[0]
     t_cols = np.zeros((n, 6), dtype=float)
@@ -296,6 +290,7 @@ def main() -> None:
     parser.add_argument("--out-dir", type=str, default="./results/A38_repro")
     parser.add_argument("--run-29", type=str, default=None)
     parser.add_argument("--run-30a", type=str, default=None)
+    parser.add_argument("--run-30b", type=str, default=None)
     parser.add_argument("--run-34a", type=str, default=None)
     args = parser.parse_args()
 
@@ -313,6 +308,15 @@ def main() -> None:
         "M3_cr_spline_fedavg_nested_cal": p_hcv["M3_cr_spline_fedavg_nested_cal"].to_numpy(float),
         "M3_cr_spline_central_nested_cal": p_hcv["M3_cr_spline_central_nested_cal"].to_numpy(float),
     }
+    try:
+        r30b = discover_latest_run(eicu_dir / "eicu_A30b_rsf_nested", "private_predictions/rsf_predictions_hospital_cv.csv.gz", args.run_30b)
+        p_30b = pd.read_csv(r30b / "private_predictions/rsf_predictions_hospital_cv.csv.gz").set_index(ID).reindex(p_hcv.index)
+        for cand_col in ("RSF_nested_cal", "rsf_nested_cal"):
+            if cand_col in p_30b.columns:
+                hcv_models["RSF_nested_cal"] = p_30b[cand_col].to_numpy(float)
+                break
+    except FileNotFoundError:
+        pass
     try:
         r29 = discover_latest_run(eicu_dir / "eicu_A29_reference_ladder", "private_predictions/predictions_hospital_cv.csv.gz", args.run_29)
         p_29 = pd.read_csv(r29 / "private_predictions/predictions_hospital_cv.csv.gz").set_index(ID).reindex(p_hcv.index)
@@ -393,7 +397,7 @@ def main() -> None:
 
     df_curve, df_feat, df_time = run_rcs_and_baseline_hazard(eicu_dir)
     df_curve.to_csv(out / "spline_partial_effects.csv", index=False)
-    df_feat.to_csv(out / "feature_effects_13_summary.csv", index=False)
+    df_feat.to_csv(out / "feature_effect_summary.csv", index=False)
     df_time.to_csv(out / "time_baseline_hazard_summary.csv", index=False)
     print(f"[DONE] Saved all 6 eICU-only DCA/RCS/Hazard tables -> {out}")
 

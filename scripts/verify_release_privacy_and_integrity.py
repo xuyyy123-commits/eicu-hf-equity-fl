@@ -18,7 +18,7 @@ FORBIDDEN_ID_COLS = {
 FORBIDDEN_EXTS = {".gz", ".parquet", ".feather", ".h5", ".pkl"}
 FORBIDDEN_TOKENS = [
     "FedSparse", "OverSelect-Deadline", "Stale-Buffered", "Deadline-Drop",
-    "Shamir", "MIMIC-IV", "HotCRP", "A45_unified",
+    "Shamir", "MIMIC-IV", "HotCRP", "ICDCS", "A45_unified",
     "zhouchunjie", "徐健洋", "jungkkk", "10.0.131.17", "HexHub",
 ]
 
