@@ -958,8 +958,7 @@ def main():
 
     root = Path(args.data_dir).expanduser().resolve()
     clean_dir = Path(args.clean_dir).expanduser()
-    if not clean_dir.is_absolute():
-        clean_dir = root / clean_dir
+    clean_dir = clean_dir.resolve() if (clean_dir.is_absolute() or clean_dir.exists()) else (root / clean_dir).resolve()
 
     print("脚本版本：", VERSION)
     print("实际脚本：", str(Path(__file__).resolve()), flush=True)

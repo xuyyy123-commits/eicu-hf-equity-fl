@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Generate 7 fresh, publication-grade IEEE JBHI figures for the Heart Failure Equity standalone paper.
 
-Strictly reads verified public_summary CSV files (A35b, A38, A39, A40, A42, A44, A46).
+Strictly reads verified public_summary CSV files (A32, A34a, A35b, A38, A39, A40, A41, A42, A44, A46).
 Zero patient/hospital IDs. Zero conference-paper figure reuse.
 Exports timestamp-free vector PDF + 300 DPI PNG cleanly spaced for IEEE JBHI double-column layout.
 """
@@ -577,7 +577,8 @@ def plot_fig5():
         ("L1b_local_C01_fb_raw", "Local-Only (Test)", PAL["vermilion"], "-.", 1.15, sub_tst),
     ]:
         s = df_src[df_src["model"] == mcode].sort_values("threshold")
-        ax_dca.plot(s["threshold"] * 100.0, s["net_benefit"], color=col, linestyle=ls, lw=lw, label=lbl)
+        if len(s) > 0:
+            ax_dca.plot(s["threshold"] * 100.0, s["net_benefit"], color=col, linestyle=ls, lw=lw, label=lbl)
     ax_dca.axhline(0.0, color=PAL["dark"], lw=0.7, linestyle=":")
     ax_dca.axvspan(8.0, 10.0, color=PAL["soft_teal"], alpha=0.55, zorder=0)
     ax_dca.text(9.0, 0.044, "pt=8–10%\n25.1–32.4\navoided/100", ha="center", fontsize=5.3, color=PAL["teal"], fontweight="bold")
@@ -666,8 +667,24 @@ def plot_fig6():
         m = (a42["cohort"] == cohort) & (a42["protocol"] == proto) & (a42["scope"] == scope) & (a42["target"] == tgt)
         return a42[m].iloc[0]
 
+    a42_flag = pd.read_csv(RES_DIR / "A42_drift_gate_repair/a42_flagged_site_summary.csv")
+    hf_val_gate = a42_flag[
+        (a42_flag["cohort"] == "hf_primary_control") & (a42_flag["protocol"] == "within_cv_to_validation")
+    ].iloc[0]
+    hf_val_eb_m = (
+        (a42["cohort"] == "hf_primary_control")
+        & (a42["protocol"] == "within_cv_to_validation")
+        & (a42["scope"] == "all_sites")
+        & (a42["target"] == "Gated_1Scalar_EB")
+    )
+    if hf_val_eb_m.any():
+        hf_val_eb_vals = a42[hf_val_eb_m].iloc[0][["delta_brier_patient", "db_pat_ci_lo", "db_pat_ci_hi"]].to_list()
+    else:
+        assert int(hf_val_gate["n_flagged_sites"]) == 0, "Expected 0 flagged sites on HF val when Gated_1Scalar_EB equals Frozen_Global"
+        hf_val_eb_vals = [0.0, 0.0, 0.0]
+
     rows = [
-        ("HF Val (Neg)\nGated EB (0 B)", 0.0, 0.0, 0.0, PAL["teal"], "0 B (0 harm)"),
+        ("HF Val (Neg)\nGated EB (0 B)", *hf_val_eb_vals, PAL["teal"], "0 B (0 harm)"),
         ("HF Val (Neg)\nBlind MLE", *get_row("hf_primary_control", "within_cv_to_validation", "all_sites", "Blind_AllSite_1Scalar_MLE")[["delta_brier_patient", "db_pat_ci_lo", "db_pat_ci_hi"]].to_list(), PAL["vermilion"], "AUC −0.086*"),
         ("HF Test (Neg)\nBlind MLE", *get_row("hf_primary_control", "dev_to_heldout_test_preqc", "all_sites", "Blind_AllSite_1Scalar_MLE")[["delta_brier_patient", "db_pat_ci_lo", "db_pat_ci_hi"]].to_list(), "#922B21", "AUC −0.067*"),
         ("Sepsis Val\nGated EB (140 B)", *get_row("sepsis_zero_hf_primary", "within_cv_to_validation", "all_sites", "Gated_1Scalar_EB")[["delta_brier_patient", "db_pat_ci_lo", "db_pat_ci_hi"]].to_list(), PAL["teal"], "p=0.005*"),

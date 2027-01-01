@@ -374,6 +374,10 @@ def run(root, clean_dir, step30a_dir, r_script_path, rscript_bin, cores):
         # 与第30a步联邦/集中式模型做最公平配对单挑（正数表示 target 联邦/参照更优，即 RSF 误差减联邦误差）
         if step30a_dir is not None:
             p30_path = step30a_dir / ("predictions_" + proto + ".csv.gz")
+            if not p30_path.is_file() and (step30a_dir / "private_predictions" / ("predictions_" + proto + ".csv.gz")).is_file():
+                p30_path = step30a_dir / "private_predictions" / ("predictions_" + proto + ".csv.gz")
+            if not p30_path.is_file():
+                raise FileNotFoundError("未找到第30a步预测文件：" + str(p30_path))
             if p30_path.is_file():
                 p30 = pd.read_csv(p30_path).set_index(ID, verify_integrity=True).reindex(sub.index)
                 if p30["y_death"].isna().any() or not np.array_equal(p30["y_death"].to_numpy(dtype=int), y):
@@ -469,17 +473,26 @@ def main():
     args = parser.parse_args()
 
     root = Path(args.data_dir).expanduser().resolve()
-    clean_dir = Path(args.clean_dir).expanduser()
-    if not clean_dir.is_absolute():
-        clean_dir = root / clean_dir
+
+    def resolve_path(val):
+        p = Path(val).expanduser()
+        return p.resolve() if (p.is_absolute() or p.exists()) else (root / p).resolve()
+
+    clean_dir = resolve_path(args.clean_dir)
     step30a_dir = None
     if args.step30a_dir:
-        step30a_dir = Path(args.step30a_dir).expanduser()
-        if not step30a_dir.is_absolute():
-            step30a_dir = root / step30a_dir
-    r_script_path = Path(args.r_script).expanduser()
-    if not r_script_path.is_absolute():
-        r_script_path = root / r_script_path
+        cand = resolve_path(args.step30a_dir)
+        step30a_dir = (cand / "private_predictions") if (cand / "private_predictions").is_dir() else cand
+    else:
+        a30a_base = root / "eicu_A30a_nested_models"
+        if a30a_base.is_dir():
+            cands = sorted(
+                [d for d in a30a_base.glob("*") if d.is_dir() and (d / "private_predictions" / "predictions_within_cv.csv.gz").is_file()],
+                key=lambda d: d.name,
+            )
+            if cands:
+                step30a_dir = cands[-1] / "private_predictions"
+    r_script_path = resolve_path(args.r_script)
     rscript_bin = resolve_rscript(root, args.rscript)
 
     print("脚本版本：", VERSION)

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
 from time import monotonic
 
@@ -62,7 +63,7 @@ def build_cohort_and_splits(eicu_dir: Path) -> pd.DataFrame:
 
     cols = [
         ID, "patienthealthsystemstayid", "uniquepid", "hospitalid",
-        "age", "unitvisitnumber", "unitdischargeoffset",
+        "gender", "age", "unitvisitnumber", "unitdischargeoffset",
         "hospitaldischargeoffset", "hospitaldischargestatus",
     ]
     pat = pd.read_csv(find_table(eicu_dir, "patient"), usecols=cols, dtype={"uniquepid": "string", "age": "string"})
@@ -214,6 +215,32 @@ def main() -> None:
     # Write baseline split file required by 01_hf_cohort_definitions.py
     subjects[["hospitalid", "split"]].reset_index().to_csv(
         eicu_dir / "eicu_hf_baseline_split.csv", index=False
+    )
+    pub_dir = eicu_dir / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/public_summary"
+    pub_dir.mkdir(parents=True, exist_ok=True)
+    age_raw = subjects["age"].astype("string").str.strip()
+    icu_los_d = subjects["unitdischargeoffset"].to_numpy(dtype=float) / 1440.0
+    gender_norm = subjects["gender"].astype("string").str.strip().str.lower()
+    baseline_summary = {
+        "N": int(len(subjects)),
+        "K_hospitals": int(subjects["hospitalid"].nunique()),
+        "age_mean": round(float(subjects["age_num"].mean()), 2),
+        "age_sd": round(float(subjects["age_num"].std(ddof=1)), 2),
+        "age_median": round(float(subjects["age_num"].median()), 1),
+        "age_gt89_pct": round(100.0 * float(age_raw.str.match(r"^>\s*89$").fillna(False).mean()), 2),
+        "female_pct": round(100.0 * float(gender_norm.eq("female").fillna(False).mean()), 2),
+        "icu_los_days_mean": round(float(np.mean(icu_los_d)), 2),
+        "icu_los_days_sd": round(float(np.std(icu_los_d, ddof=1)), 2),
+        "deaths_7d": int(subjects["event"].eq(1).sum()),
+        "deaths_7d_pct": round(100.0 * float(subjects["event"].eq(1).mean()), 2),
+        "alive_hospital_discharges_7d": int(subjects["event"].eq(2).sum()),
+        "alive_hospital_discharges_7d_pct": round(100.0 * float(subjects["event"].eq(2).mean()), 2),
+        "right_censored_7d": int(subjects["event"].eq(0).sum()),
+        "right_censored_7d_pct": round(100.0 * float(subjects["event"].eq(0).mean()), 2),
+        "splits": {str(k): int(v) for k, v in subjects["split"].value_counts().items()},
+    }
+    (pub_dir / "cohort_baseline_summary.json").write_text(
+        json.dumps(baseline_summary, indent=2), encoding="utf-8"
     )
     if args.skip_vitals:
         return

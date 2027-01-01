@@ -17,6 +17,8 @@
 4. 院级基线漂移与方差分解 (site_baseline_drift_audit.csv)：
    - 分解各医院观察均方残差 sum(n_h * r_h^2)/N 与二项抽样期望噪声 sum(V_h / n_h)/N，估计超额方差 tau^2_brier（即理想神谕院级截距微调的 Brier 下降理论上限），附加 Cochran Q / I^2 及 train->validation 跨划分院级残差可重复性检验，为是否需要第33步个性化提供客观判据。
 """
+from __future__ import annotations
+
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -355,26 +357,28 @@ def compute_trend_stats(x_vals, y_vals, w_vals, B=BOOTSTRAP_B, seed=BOOTSTRAP_SE
     }
 
 
-def load_aligned_protocol_table(proto, step29_dir, step30a_dir, step30b_dir):
-    """按 patientunitstayid 精确对齐读取第29/30a/30b步服务器预测文件。"""
+def load_aligned_protocol_table(proto, step29_dir, step30a_dir, step30b_dir=None):
+    """按 patientunitstayid 精确对齐读取第29/30a步（及可选第30b步 RSF）服务器预测文件。"""
     p29_path = step29_dir / ("predictions_" + proto + ".csv.gz")
     p30a_path = step30a_dir / ("predictions_" + proto + ".csv.gz")
-    p30b_path = step30b_dir / ("rsf_predictions_" + proto + ".csv.gz")
-    for p in (p29_path, p30a_path, p30b_path):
+    req_paths = [p29_path, p30a_path]
+    p30b_path = (step30b_dir / ("rsf_predictions_" + proto + ".csv.gz")) if step30b_dir is not None else None
+    if p30b_path is not None:
+        req_paths.append(p30b_path)
+    for p in req_paths:
         if not p.is_file():
             raise ValueError("缺少预测文件：" + str(p))
 
     df29 = pd.read_csv(p29_path).set_index(ID, verify_integrity=True).sort_index()
     df30a = pd.read_csv(p30a_path).set_index(ID, verify_integrity=True).sort_index()
-    df30b = pd.read_csv(p30b_path).set_index(ID, verify_integrity=True).sort_index()
+    df30b = pd.read_csv(p30b_path).set_index(ID, verify_integrity=True).sort_index() if p30b_path is not None else None
 
-    if not df29.index.equals(df30a.index) or not df29.index.equals(df30b.index):
+    if not df29.index.equals(df30a.index) or (df30b is not None and not df29.index.equals(df30b.index)):
         raise ValueError("患者ID未对齐：" + proto)
     for col in ("hospitalid", "y_death"):
         a29 = df29[col].to_numpy(dtype=int)
         a30a = df30a[col].to_numpy(dtype=int)
-        a30b = df30b[col].to_numpy(dtype=int)
-        if not (np.array_equal(a29, a30a) and np.array_equal(a29, a30b)):
+        if not np.array_equal(a29, a30a) or (df30b is not None and not np.array_equal(a29, df30b[col].to_numpy(dtype=int))):
             raise ValueError("元数据列 {} 在各步预测间不一致：{}".format(col, proto))
 
     merged = df29[["hospitalid", "y_death", "L1b_local_C01_fb_raw",
@@ -390,15 +394,16 @@ def load_aligned_protocol_table(proto, step29_dir, step30a_dir, step30b_dir):
             raise ValueError("第30a步缺少列 {}：{}".format(col, proto))
         merged[col] = df30a[col].to_numpy(dtype=float)
 
-    if "rsf_nested_cal" not in df30b.columns:
-        raise ValueError("第30b步缺少 rsf_nested_cal：" + proto)
-    merged["rsf_nested_cal"] = df30b["rsf_nested_cal"].to_numpy(dtype=float)
-
     hashes = {
         "step29_" + proto: file_hash(p29_path),
         "step30a_" + proto: file_hash(p30a_path),
-        "step30b_" + proto: file_hash(p30b_path),
     }
+    if df30b is not None:
+        rsf_col = "rsf_nested_cal" if "rsf_nested_cal" in df30b.columns else ("RSF_nested_cal" if "RSF_nested_cal" in df30b.columns else None)
+        if rsf_col is None:
+            raise ValueError("第30b步缺少 rsf_nested_cal：" + proto)
+        merged["rsf_nested_cal"] = df30b[rsf_col].to_numpy(dtype=float)
+        hashes["step30b_" + proto] = file_hash(p30b_path)
     return merged, hashes
 
 
@@ -559,12 +564,12 @@ def reserve_output(root, identity):
     raise ValueError("无法创建新的结果目录")
 
 
-def run(root, clean_dir, step29_dir, step30a_dir, step30b_dir):
+def run(root, clean_dir, step29_dir, step30a_dir, step30b_dir=None):
     root = Path(root).expanduser().resolve()
     clean_dir = Path(clean_dir).expanduser().resolve()
     step29_dir = Path(step29_dir).expanduser().resolve()
     step30a_dir = Path(step30a_dir).expanduser().resolve()
-    step30b_dir = Path(step30b_dir).expanduser().resolve()
+    step30b_dir = Path(step30b_dir).expanduser().resolve() if step30b_dir is not None else None
 
     clean_tv_path = clean_dir / "clean_features_train_val_7495.csv.gz"
     feat_txt_path = clean_dir / "features.txt"
@@ -628,6 +633,8 @@ def run(root, clean_dir, step29_dir, step30a_dir, step30b_dir):
                 continue
             ref_c = c_spec["ref"]
             tgt_c = c_spec["target"]
+            if ref_c not in df_p.columns or tgt_c not in df_p.columns:
+                continue
             p_ref_all = df_p[ref_c].to_numpy(dtype=float)
             p_tgt_all = df_p[tgt_c].to_numpy(dtype=float)
             fin_mask = np.isfinite(p_ref_all) & np.isfinite(p_tgt_all)
@@ -698,6 +705,8 @@ def run(root, clean_dir, step29_dir, step30a_dir, step30b_dir):
                 if proto not in c_spec["protocols"]:
                     continue
                 ref_c, tgt_c = c_spec["ref"], c_spec["target"]
+                if ref_c not in df_p.columns or tgt_c not in df_p.columns:
+                    continue
                 fin_mask = np.isfinite(df_p[ref_c]) & np.isfinite(df_p[tgt_c])
                 sub_df = df_p.loc[fin_mask].copy()
                 sub_df["_val"] = (sub_df[ref_c] - sub_df["y_death"]) ** 2 - (sub_df[tgt_c] - sub_df["y_death"]) ** 2
@@ -788,7 +797,7 @@ def run(root, clean_dir, step29_dir, step30a_dir, step30b_dir):
             "clean_dir": str(clean_dir),
             "step29_dir": str(step29_dir),
             "step30a_dir": str(step30a_dir),
-            "step30b_dir": str(step30b_dir),
+            "step30b_dir": str(step30b_dir) if step30b_dir is not None else "skipped (--skip-rsf / no A30b)",
         },
         "contrast_sign_conventions": {c["label"]: c["sign_meaning"] for c in CONTRAST_SPECS},
         "site_drift_formula": "obs = sum(n_h * r_h^2)/N; exp_noise = sum(V_h / n_h)/N where V_h = sum(p_i*(1-p_i)); estimated_tau2_brier = max(0, obs - exp_noise) bounds theoretical Brier reduction from oracle site-level probability intercept.",
@@ -833,18 +842,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", default="./eICU")
     parser.add_argument("--clean-dir", default="eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data")
-    parser.add_argument("--step29-dir", default=None, help="Optional Step 01b (A29) private_predictions directory")
-    parser.add_argument("--step30a-dir", default=None, help="Optional Step 09a (A30a) private_predictions directory")
-    parser.add_argument("--step30b-dir", default=None, help="Optional Step 30b RSF private_predictions directory")
+    parser.add_argument("--step29-dir", default=None, help="Optional Step 01b (A29) run or private_predictions directory")
+    parser.add_argument("--step30a-dir", default=None, help="Optional Step 09a (A30a) run or private_predictions directory")
+    parser.add_argument("--step30b-dir", default=None, help="Optional Step 30b RSF run or private_predictions directory")
+    parser.add_argument("--skip-rsf", action="store_true", help="Skip optional RSF comparisons when R/A30b is not used")
     args = parser.parse_args()
 
     root = Path(args.data_dir).expanduser().resolve()
 
-    def resolve_dir(val, base_name=None, marker=None):
+    def resolve_dir(val, base_name=None, marker=None, optional=False):
         if val:
             p = Path(val).expanduser()
-            return p if p.is_absolute() else (root / p)
-        return discover_latest_run(root / base_name, marker) / "private_predictions"
+            cand = p.resolve() if (p.is_absolute() or p.exists()) else (root / p).resolve()
+            return (cand / "private_predictions") if (cand / "private_predictions").is_dir() else cand
+        if base_name is None:
+            return None
+        try:
+            return discover_latest_run(root / base_name, marker) / "private_predictions"
+        except FileNotFoundError:
+            if optional:
+                print(f"[INFO] Optional {base_name} not found; proceeding without RSF contrasts.", flush=True)
+                return None
+            raise
+
+    s30b = None if args.skip_rsf else resolve_dir(
+        args.step30b_dir, "eicu_A30b_rsf_nested", "private_predictions/rsf_predictions_within_cv.csv.gz", optional=(args.step30b_dir is None)
+    )
 
     print("脚本版本：", VERSION)
     print("实际脚本：", str(Path(__file__).resolve()), flush=True)
@@ -854,7 +877,7 @@ def main():
             resolve_dir(args.clean_dir),
             resolve_dir(args.step29_dir, "eicu_A29_reference_ladder", "private_predictions/predictions_within_cv.csv.gz"),
             resolve_dir(args.step30a_dir, "eicu_A30a_nested_models", "private_predictions/predictions_within_cv.csv.gz"),
-            resolve_dir(args.step30b_dir, "eicu_A30b_rsf_nested", "private_predictions/rsf_predictions_within_cv.csv.gz"),
+            s30b,
         )
     except (OSError, ValueError, KeyError, RuntimeError, zipfile.BadZipFile) as error:
         print("本次未完成：", str(error), flush=True)

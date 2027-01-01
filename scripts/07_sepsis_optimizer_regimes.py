@@ -413,11 +413,12 @@ def comm_mb(optimizer: str, q: float, R: int, n_params: int = 78) -> float:
 
 
 def main() -> None:
+    import os
     t0 = perf_counter()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=str, default=".")
     parser.add_argument("--out-dir", type=str, default="./jbhi_experiments/results/A44_sepsis_optimizers")
-    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 4))
     args = parser.parse_args()
 
     data_root = Path(args.data_root)

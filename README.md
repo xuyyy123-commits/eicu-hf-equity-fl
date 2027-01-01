@@ -173,7 +173,7 @@ python scripts/10_generate_paper_figures.py --results-dir ./results --out-dir ./
    - `diagnosis.csv.gz`
    - `vitalPeriodic.csv.gz` *(or uncompressed `vitalPeriodic.csv`)*
    - `apachePatientResult.csv.gz`
-   - `apacheApsVar.csv.gz` *(used by APACHE/lab tier audits if present)*
+   - `lab.csv.gz` *(optional; used only by `03_feature_contract_pareto.py` to audit raw local laboratory table coverage)*
 
 ### Step 2: Run the 3-Stage Pipeline in Dependency Order
 
@@ -190,10 +190,10 @@ python scripts/09a_nested_models_baselines.py --data-dir ./eICU
 # Fast path without R / Random Survival Forest:
 python scripts/09b_heldout_test_eval.py --data-dir ./eICU --skip-rsf
 
-# Optional nonlinear RSF benchmark (requires R >= 4.2 + R package 'randomForestSRC'):
-# Rscript -e "install.packages('randomForestSRC', repos='https://cloud.r-project.org')"
-# Pass --step30a-dir <latest_A30a_run_dir> to also compute paired RSF-vs-FedAvg comparisons:
-# python scripts/rsf/eicu_30b_rsf_nested.py --data-dir ./eICU --step30a-dir ./eICU/eicu_A30a_nested_models/<run_id>
+# Optional nonlinear RSF benchmark (requires R >= 4.2 + R packages 'randomForestSRC' and 'survival'):
+# Rscript -e "install.packages(c('randomForestSRC', 'survival'), repos='https://cloud.r-project.org')"
+# Automatically discovers the latest Step 09a (A30a) run for paired RSF-vs-FedAvg comparisons:
+# python scripts/rsf/eicu_30b_rsf_nested.py --data-dir ./eICU
 # python scripts/09b_heldout_test_eval.py --data-dir ./eICU
 
 # -------------------------------------------------------------------------
@@ -213,8 +213,8 @@ python scripts/07_sepsis_optimizer_regimes.py --data-root . --out-dir ./jbhi_exp
 python scripts/08_drift_gate_dl_eb_repair.py --data-root . --out-dir ./jbhi_experiments/results/A42_repro
 python scripts/09c_hf_dca_and_rcs.py --data-root . --out-dir ./results/A38_repro
 
-# Optional site-heterogeneity / RSF comparison (requires Stage 1 RSF outputs):
-# python scripts/09d_hospital_heterogeneity_A32.py --data-dir ./eICU
+# Site-heterogeneity & zero-death paradox audit (Table V-A & Fig. 6a; works without R via --skip-rsf, or omit --skip-rsf if Stage 1 RSF ran):
+python scripts/09d_hospital_heterogeneity_A32.py --data-dir ./eICU --skip-rsf
 ```
 
 You can inspect CLI flags for any script at any time with:

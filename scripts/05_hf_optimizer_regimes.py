@@ -19,6 +19,8 @@ incorporating all fl-auditor mandatory revisions:
 8. Automatic regression assertion (<1e-12) for FedAvg (E=5, R=150, lr=0.20) vs frozen A34a.
 9. Strict privacy: ONLY aggregate tables & manifest written to public_summary/.
 """
+from __future__ import annotations
+
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 import hashlib
@@ -546,7 +548,7 @@ def paired_hospital_bootstrap(y, hids, p_ref, p_target, seed=BOOTSTRAP_SEED, B=B
     def two_sided_p(arr):
         p_le = float(np.mean(arr <= 0.0))
         p_ge = float(np.mean(arr >= 0.0))
-        return max(1.0 / float(len(arr) + 1), 2.0 * min(p_le, p_ge))
+        return min(1.0, max(1.0 / float(len(arr) + 1), 2.0 * min(p_le, p_ge)))
 
     va = boot_dauc[valid_auc]
     return {

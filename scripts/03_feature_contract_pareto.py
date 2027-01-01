@@ -354,7 +354,7 @@ def paired_hosp_bootstrap(y, hids, p_ref, p_tgt, seed=BOOTSTRAP_SEED, B=BOOTSTRA
     va = np.asarray(boot_dauc, dtype=float)
 
     def p2(arr):
-        return max(1.0 / float(len(arr) + 1), 2.0 * min(float(np.mean(arr <= 0.0)), float(np.mean(arr >= 0.0))))
+        return min(1.0, max(1.0 / float(len(arr) + 1), 2.0 * min(float(np.mean(arr <= 0.0)), float(np.mean(arr >= 0.0)))))
 
     return {
         "delta_brier_patient": pt_db_pat,
@@ -618,12 +618,40 @@ def main():
     pd.DataFrame(metric_rows).to_csv(pub_dir / "pareto_metrics_summary.csv", index=False)
     pd.DataFrame(pair_rows).to_csv(pub_dir / "pareto_paired_vs_F1.csv", index=False)
 
+    lab_path = None
+    for ext in (".csv.gz", ".csv"):
+        cand = root / f"lab{ext}"
+        if cand.is_file():
+            lab_path = cand
+            break
+    if lab_path is not None:
+        hf_id_set = set(df[ID].astype(int).tolist())
+        seen_lab_ids = set()
+        for lchunk in pd.read_csv(lab_path, usecols=[ID, "labresultoffset"], chunksize=400_000):
+            sids = pd.to_numeric(lchunk[ID], errors="coerce")
+            offs = pd.to_numeric(lchunk["labresultoffset"], errors="coerce")
+            m = sids.isin(hf_id_set) & offs.between(0, 1440)
+            if m.any():
+                seen_lab_ids.update(sids.loc[m].astype(int).tolist())
+        lab_cov_audit = {
+            "source_file": lab_path.name,
+            "hf_stays_with_0_24h_lab": int(len(seen_lab_ids)),
+            "hf_total_stays": int(len(hf_id_set)),
+            "coverage_pct": round(100.0 * len(seen_lab_ids) / max(len(hf_id_set), 1), 2),
+        }
+    else:
+        lab_cov_audit = {
+            "source_file": None,
+            "note": "Optional lab.csv.gz not present in data-dir; reference eICU subset audit observed 130/8,826 stays (1.47%).",
+        }
+
     manifest = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "elapsed_seconds": round(perf_counter() - t0, 1),
         "zero_apache_hospital_audit": zero_apache_audit,
+        "local_lab_coverage_audit": lab_cov_audit,
         "standardization_fix": "var = max(squared - total*center, 0) / max(count, 1.0) uniformly across all A40 tiers",
-        "local_lab_disclosure": "Local eICU/lab.csv.gz covers only 130/8,826 HF stays (1.47%); official 0-24h APS (acutephysiologyscore, 12 labs + physiology + GCS, r(APS,age)=0.0010) serves as the standardized lab+physiology upper bound.",
+        "local_lab_disclosure": "Local eICU/lab.csv.gz subset covers only 130/8,826 HF stays (1.47%); official 0-24h APS (acutephysiologyscore, 12 labs + physiology + GCS, r(APS,age)=0.0010) serves as the standardized lab+physiology upper bound.",
         "privacy_guarantee": "public_summary contains strictly aggregate coverage and evaluation metrics; zero patient IDs.",
     }
     (pub_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

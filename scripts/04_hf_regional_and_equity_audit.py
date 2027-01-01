@@ -301,8 +301,8 @@ def single_hosp_bootstrap(
     }
 
 
-def load_hf_8826_with_hospital_meta(ws_root: Path) -> pd.DataFrame:
-    eicu = ws_root / "eICU"
+def load_hf_8826_with_hospital_meta(ws_root: Path, eicu_dir: Path | None = None) -> pd.DataFrame:
+    eicu = eicu_dir if eicu_dir is not None else (ws_root / "eICU")
     df = pd.read_csv(eicu / "eicu_A40_feature_pareto/private_data/hf_8826_ext_features.csv.gz")
     tv = pd.read_csv(
         eicu / "eicu_A28_clean_freeze/20261201T022247Z_fd2bf8ccf6a3/private_data/clean_features_train_val_7495.csv.gz",
@@ -334,7 +334,11 @@ def load_hf_8826_with_hospital_meta(ws_root: Path) -> pd.DataFrame:
     df = df.reset_index()
 
     df = df.merge(hosp, on="hospitalid", how="left")
-    df["teaching_label"] = df["teachingstatus"].map({"t": "Teaching", "f": "Non-Teaching"}).fillna("Unknown")
+    ts_norm = df["teachingstatus"].astype(str).str.strip().str.lower()
+    df["teaching_label"] = ts_norm.map({
+        "t": "Teaching", "true": "Teaching", "1": "Teaching",
+        "f": "Non-Teaching", "false": "Non-Teaching", "0": "Non-Teaching",
+    }).fillna("Unknown")
     df["beds_label"] = df["numbedscategory"].fillna("Unknown")
     df["region_label"] = df["region"].fillna("Unknown")
     df["age_group"] = np.where(df["age"] < 65.0, "<65", np.where(df["age"] < 80.0, "65-79", ">=80"))
@@ -377,6 +381,12 @@ def main():
         help="Workspace root containing eICU/ directory (default: current working directory)",
     )
     parser.add_argument(
+        "--eicu-dir",
+        type=str,
+        default=None,
+        help="Optional override for eICU directory (default: <data-root>/eICU)",
+    )
+    parser.add_argument(
         "--out-dir",
         type=str,
         default=None,
@@ -392,12 +402,23 @@ def main():
 
     t0 = perf_counter()
     ws_root = Path(args.data_root).expanduser().resolve()
+    eicu_dir = Path(args.eicu_dir).expanduser().resolve() if args.eicu_dir else (ws_root / "eICU")
+    req_upstream = [
+        (eicu_dir / "eicu_A40_feature_pareto/private_data/hf_8826_ext_features.csv.gz", "scripts/02_extract_vitals_and_tiers.py"),
+        (eicu_dir / "eicu_A40_feature_pareto/private_predictions/preds_B1_full_hospital_cv.csv.gz", "scripts/03_feature_contract_pareto.py"),
+        (eicu_dir / "eicu_A39_fl_optimizer_ablation/private_predictions/preds_hospital_cv.csv.gz", "scripts/05_hf_optimizer_regimes.py"),
+    ]
+    for req_p, producer in req_upstream:
+        if not req_p.is_file():
+            raise FileNotFoundError(
+                f"Missing required upstream file {req_p}. Please run {producer} before 04_hf_regional_and_equity_audit.py (see README Stage 2)."
+            )
     out_root = Path(args.out_dir) if args.out_dir else (ws_root / "jbhi_experiments/results/A46_hf_regional_and_equity_audit")
     pub_dir = out_root / "public_summary"
     pub_dir.mkdir(parents=True, exist_ok=True)
     print(f"[START A46] output -> {pub_dir}", flush=True)
 
-    df = load_hf_8826_with_hospital_meta(ws_root)
+    df = load_hf_8826_with_hospital_meta(ws_root, eicu_dir=eicu_dir)
     assert len(df) == 8826 and df["hospitalid"].nunique() == 196, "Unexpected HF cohort size"
     y_all = df["event"].eq(1).to_numpy(dtype=int)
     hids_all = df["hospitalid"].to_numpy(dtype=int)
@@ -750,11 +771,11 @@ def main():
 
     # Also evaluate exact A39 FedAvgM & A40 F5a_pure on A39/A40 hospital_cv (N=6,168, 196 hosps)
     a39_p = pd.read_csv(
-        ws_root / "eICU/eicu_A39_fl_optimizer_ablation/private_predictions/preds_hospital_cv.csv.gz",
+        eicu_dir / "eicu_A39_fl_optimizer_ablation/private_predictions/preds_hospital_cv.csv.gz",
         usecols=[ID, "E5_q100_fedavgm_R150_cal", "central_cal"],
     )
     a40_p = pd.read_csv(
-        ws_root / "eICU/eicu_A40_feature_pareto/private_predictions/preds_B1_full_hospital_cv.csv.gz",
+        eicu_dir / "eicu_A40_feature_pareto/private_predictions/preds_B1_full_hospital_cv.csv.gz",
         usecols=[ID, "F1_min13_cal", "F5a_aps_on_F1_pure_cal"],
     )
     hcv_df = df.merge(a39_p, on=ID, how="inner").merge(a40_p, on=ID, how="inner")

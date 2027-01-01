@@ -182,7 +182,6 @@ def main():
     parser = argparse.ArgumentParser(description="Step 35b: HF Cohort Definition & Subgroup Sensitivity Audit")
     parser.add_argument("--data-dir", default="./eICU", help="Root eICU directory containing raw tables and prior run dirs")
     parser.add_argument("--out-dir", default=None, help="Output base directory (default: <data-dir>/eicu_A35b_hf_definition_sensitivity)")
-    parser.add_argument("--run-28b", default=None, help="Optional Step 28b run dir")
     parser.add_argument("--run-29", default=None, help="Optional Step 29 run dir")
     parser.add_argument("--run-30a", default=None, help="Optional Step 30a run dir")
     parser.add_argument("--run-30b", default=None, help="Optional Step 30b run dir")
@@ -484,6 +483,10 @@ def main():
     )
 
     if run29 is None or run30a is None or run34a is None:
+        (out_summary / "manifest.json").write_text(
+            json.dumps({"mode": "cohort_only", "created_utc": run_id, "n_primary_hf": int(n_8826)}, indent=2),
+            encoding="utf-8",
+        )
         print(f"[DONE] Cohort-definition audit saved to {out_summary} (run after 01b/09a/09b to add subgroup model tables).", flush=True)
         return
 

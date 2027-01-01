@@ -214,15 +214,19 @@ def main():
     patients["event"] = event
     patients["days_int"] = days_int
 
-    # Regression check on HF 8,826 outcome & days_int against frozen table
+    # Regression check on HF outcome & days_int against frozen train_val_7495 table
     pat_by_id = patients.set_index(ID, verify_integrity=True)
     hf_pat = pat_by_id.reindex(hf_ids)
-    if "event" in hf_frozen.columns and "days_int" in hf_frozen.columns:
-        ev_match = int((hf_pat["event"].to_numpy() == hf_frozen["event"].to_numpy()).sum())
-        dy_match = int((hf_pat["days_int"].to_numpy() == hf_frozen["days_int"].to_numpy()).sum())
-        print(f"[Stage0] HF outcome regression check: event={ev_match}/{len(hf_ids)}, days_int={dy_match}/{len(hf_ids)}", flush=True)
-        if ev_match != len(hf_ids) or dy_match != len(hf_ids):
-            raise ValueError("Derived HF event/days_int mismatch vs frozen table!")
+    tv_frozen_path = hf_frozen_path.parent / "clean_features_train_val_7495.csv.gz"
+    if tv_frozen_path.is_file():
+        tv_frozen = pd.read_csv(tv_frozen_path, usecols=[ID, "event", "time_days"]).set_index(ID, verify_integrity=True)
+        tv_pat = pat_by_id.reindex(tv_frozen.index)
+        tv_days_expected = np.ceil(np.maximum(tv_frozen["time_days"].to_numpy(dtype=float), 1e-9)).clip(1, 7).astype(int)
+        ev_match = int((tv_pat["event"].to_numpy() == tv_frozen["event"].to_numpy()).sum())
+        dy_match = int((tv_pat["days_int"].to_numpy() == tv_days_expected).sum())
+        print(f"[Stage0] HF dev7495 outcome regression check: event={ev_match}/{len(tv_frozen)}, days_int={dy_match}/{len(tv_frozen)}", flush=True)
+        if ev_match != len(tv_frozen) or dy_match != len(tv_frozen):
+            raise ValueError("Derived HF event/days_int mismatch vs frozen train_val_7495 table!")
 
     # Base eligible pool (adult >=18, first ICU stay, ICU >24h)
     base_mask = (
@@ -462,7 +466,7 @@ def main():
         }
 
     hf_gt45_arr = np.concatenate(hf_temp_gt45_vals) if hf_temp_gt45_vals else np.array([], dtype=float)
-    hf_gt45_hospitals = int(a40_df.loc[a40_df[ID].isin(hf_temp_gt45_stays), "hospitalid"].nunique()) if hf_temp_gt45_stays else 0
+    hf_gt45_hospitals = int(a40_df.loc[a40_df.index.isin(hf_temp_gt45_stays), "hospitalid"].nunique()) if hf_temp_gt45_stays else 0
     a40_audit = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "rows_scanned_vitalPeriodic": rows_read,

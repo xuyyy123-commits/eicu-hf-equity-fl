@@ -1314,7 +1314,7 @@ def main():
 
     def resolve_path(val):
         p = Path(val).expanduser()
-        return p if p.is_absolute() else (root / p)
+        return p.resolve() if (p.is_absolute() or p.exists()) else (root / p).resolve()
 
     rscript_bin = resolve_rscript(root, args.rscript)
     print("脚本版本：", VERSION)
