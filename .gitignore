@@ -1,6 +1,8 @@
 # Strictly exclude raw eICU-CRD data and any patient/hospital-level derived artifacts
 eICU/
 data/
+jbhi_experiments/
+results/*_repro/
 private_data/
 private_predictions/
 figures_repro/

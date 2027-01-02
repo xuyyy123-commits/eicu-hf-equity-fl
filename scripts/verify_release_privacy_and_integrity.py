@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import py_compile
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
+
+# Gitignored local runtime/environment directories created during Track A/B reproduction
+LOCAL_IGNORED_ROOT_DIRS = {
+    ".git", ".venv", "venv", "__pycache__", ".ipynb_checkpoints",
+    "eICU", "data", "figures_repro", "jbhi_experiments",
+}
 
 FORBIDDEN_ID_COLS = {
     "patientunitstayid", "uniquepid", "patienthealthsystemstayid",
@@ -22,9 +29,33 @@ FORBIDDEN_TOKENS = [
     "zhouchunjie", "徐健洋", "jungkkk", "10.0.131.17", "HexHub",
 ]
 
+
+def is_local_ignored(fp: Path) -> bool:
+    rel = fp.relative_to(REPO)
+    if rel.parts and rel.parts[0] in LOCAL_IGNORED_ROOT_DIRS:
+        return True
+    if len(rel.parts) >= 2 and rel.parts[0] == "results" and rel.parts[1].endswith("_repro"):
+        return True
+    return "__pycache__" in rel.parts
+
+
 failures = []
+
+# If inside a git worktree, ensure git NEVER tracks any file in ignored/private dirs or forbidden extensions
+if (REPO / ".git").exists():
+    proc = subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True, text=True)
+    if proc.returncode == 0:
+        for line in proc.stdout.splitlines():
+            rel_p = Path(line.strip())
+            if not line.strip():
+                continue
+            if rel_p.suffix.lower() in FORBIDDEN_EXTS:
+                failures.append(f"GIT_TRACKED_FORBIDDEN_EXT: {rel_p}")
+            if any(p in ("eICU", "data", "private_data", "private_predictions") for p in rel_p.parts):
+                failures.append(f"GIT_TRACKED_PRIVATE_PATH: {rel_p}")
+
 for fp in sorted(REPO.rglob("*")):
-    if ".git" in fp.parts or "figures_repro" in fp.parts or not fp.is_file():
+    if not fp.is_file() or is_local_ignored(fp):
         continue
     if fp.suffix.lower() in FORBIDDEN_EXTS:
         failures.append(f"FORBIDDEN_FILE_EXT: {fp.relative_to(REPO)}")
@@ -33,7 +64,7 @@ for fp in sorted(REPO.rglob("*")):
 
 csv_count = 0
 for fp in sorted(REPO.rglob("*.csv")):
-    if ".git" in fp.parts:
+    if is_local_ignored(fp):
         continue
     csv_count += 1
     try:
@@ -47,7 +78,7 @@ for fp in sorted(REPO.rglob("*.csv")):
 text_exts = {".py", ".R", ".md", ".csv", ".json", ".txt", ".yml", ".yaml", ".sha256"}
 text_count = 0
 for fp in sorted(REPO.rglob("*")):
-    if ".git" in fp.parts or "figures_repro" in fp.parts or not fp.is_file():
+    if not fp.is_file() or is_local_ignored(fp):
         continue
     if fp.name == "verify_release_privacy_and_integrity.py":
         continue
